@@ -1,0 +1,26 @@
+name: trad_media_player_mobile
+description: Trad Media Player Mobile — Native Android & iOS media player with Stellio 12/20-Band EQ, 14 live DSP effects, 8 Chameleon themes, synced lyrics & fullscreen video theater.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.5.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.2.2
+  shared_preferences: ^2.3.3
+  path_provider: ^2.1.5
+  path: ^1.9.0
+  image: ^4.3.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/trad_icon.png

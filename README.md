@@ -71,9 +71,9 @@ XDG_CONFIG_HOME=/tmp/trad_cfg XDG_CACHE_HOME=/tmp/trad_cache python3 tests/test_
 
 ## Multi-Platform Roadmap
 - [x] **Fedora / Wayland Native Desktop** (GTK4 + Libadwaita + GStreamer)
+- [x] **Mobile (Android APK + Flutter Core)** — Built in `mobile/` with native Media3 ExoPlayer, real-time 12/20-band biquad EQ, all 14 live Stellio DSP effects, 48-band FFT spectrum, 8 Chameleon themes, synced lyrics, YouTube-style fullscreen video theater & automated GitHub Actions `.apk` releases ([Download Latest APK](https://github.com/KidDzhasi/trad-media-player/releases/tag/mobile-latest))
 - [ ] **Universal Linux (All Distros)** — Flatpak (Flathub), AppImage, `.deb` / `.rpm` / AUR packages
-- [ ] **Windows** — Native Windows build (MSYS2/GTK4 or cross-platform Flutter/Tauri + shared DSP core)
-- [ ] **Mobile (Android & iOS)** — Mobile companion/standalone player with shared EQ presets, themes & library engine
+- [ ] **Windows** — Native Windows `.exe` installer via GitHub Actions
 
 ## License
 MIT © 2026 [KidDzhasi](https://github.com/KidDzhasi)
