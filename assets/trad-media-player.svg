@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <!-- Deep obsidian studio backdrop -->
+    <linearGradient id="cardBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E2330"/>
+      <stop offset="55%" stop-color="#121620"/>
+      <stop offset="100%" stop-color="#0B0E16"/>
+    </linearGradient>
+
+    <!-- Soft Chameleon ambient aura behind emblem -->
+    <radialGradient id="ambientGlow" cx="50%" cy="48%" r="48%">
+      <stop offset="0%" stop-color="#00E5C4" stop-opacity="0.34"/>
+      <stop offset="55%" stop-color="#3B82F6" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#0B0E16" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Chameleon prism ring gradient (Cyan -> Mint -> Electric Violet) -->
+    <linearGradient id="ringGrad" x1="12%" y1="88%" x2="88%" y2="12%">
+      <stop offset="0%" stop-color="#00D2FF"/>
+      <stop offset="48%" stop-color="#14F195"/>
+      <stop offset="100%" stop-color="#7C5CFF"/>
+    </linearGradient>
+
+    <!-- Luminous Play Prism gradient -->
+    <linearGradient id="playGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="35%" stop-color="#A7FFF0"/>
+      <stop offset="100%" stop-color="#00E5B8"/>
+    </linearGradient>
+
+    <!-- Equalizer wave bars gradient -->
+    <linearGradient id="eqGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="55%" stop-color="#14F195"/>
+      <stop offset="100%" stop-color="#C4B5FD"/>
+    </linearGradient>
+
+    <!-- Rim highlight -->
+    <linearGradient id="rimGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.28"/>
+      <stop offset="50%" stop-color="#14F195" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#7C5CFF" stop-opacity="0.26"/>
+    </linearGradient>
+
+    <!-- Subtle drop shadow for center badge -->
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000000" flood-opacity="0.55"/>
+    </filter>
+    <filter id="neonGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge>
+        <feMergeNode in="b"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Outer GNOME Squircle Icon Base -->
+  <rect x="12" y="12" width="232" height="232" rx="56" fill="url(#cardBg)"/>
+  <rect x="12" y="12" width="232" height="232" rx="56" fill="url(#ambientGlow)"/>
+  <rect x="13.5" y="13.5" width="229" height="229" rx="54.5" fill="none" stroke="url(#rimGrad)" stroke-width="3"/>
+
+  <!-- Top glass sheen -->
+  <path d="M68 15 H188 C218 15 241 38 241 68 V74 C196 98 60 98 15 74 V68 C15 38 38 15 68 15 Z"
+        fill="#FFFFFF" fill-opacity="0.045"/>
+
+  <!-- Precision Vinyl / Orbital Resonance Track -->
+  <circle cx="128" cy="126" r="82" fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="3"/>
+
+  <!-- Chameleon Dynamic Prism Arc (265 deg orbital sweep with rounded caps) -->
+  <path d="M 70 184 A 82 82 0 1 1 205 97"
+        fill="none"
+        stroke="url(#ringGrad)"
+        stroke-width="11"
+        stroke-linecap="round"
+        filter="url(#neonGlow)"/>
+
+  <!-- Secondary inner micro-orbit -->
+  <path d="M 192 152 A 69 69 0 0 1 104 191"
+        fill="none"
+        stroke="#00E5FF"
+        stroke-opacity="0.65"
+        stroke-width="4.5"
+        stroke-linecap="round"/>
+
+  <!-- Inner Disc / Acoustic Chamber -->
+  <circle cx="128" cy="126" r="60" fill="#0E121B" fill-opacity="0.92" filter="url(#softShadow)"/>
+  <circle cx="128" cy="126" r="59" fill="none" stroke="url(#rimGrad)" stroke-width="1.8"/>
+
+  <!-- Equalizer Soundwave Bars (Left side inside acoustic chamber) -->
+  <g fill="url(#eqGrad)" opacity="0.95">
+    <rect x="85"  y="117" width="7" height="18" rx="3.5"/>
+    <rect x="97"  y="102" width="7" height="48" rx="3.5"/>
+    <rect x="109" y="110" width="7" height="32" rx="3.5"/>
+  </g>
+
+  <!-- Sculpted Luminous Play Triangle (Right-centered for optical balance) -->
+  <path d="M 127 96
+           C 127 90.5, 133.2 87.2, 138 90.1
+           L 174 119.5
+           C 178.4 122.4, 178.4 129.6, 174 132.5
+           L 138 161.9
+           C 133.2 164.8, 127 161.5, 127 156 Z"
+        fill="url(#playGrad)"
+        filter="url(#neonGlow)"/>
+
+  <!-- Subtle "T" acoustic notch accent dot on outer ring -->
+  <circle cx="205" cy="97" r="6" fill="#FFFFFF" filter="url(#neonGlow)"/>
+</svg>
