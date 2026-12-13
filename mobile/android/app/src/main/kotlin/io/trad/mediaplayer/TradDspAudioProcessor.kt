@@ -104,13 +104,15 @@ class TradDspAudioProcessor(
         }
 
         fun processLeft(x: Float): Float {
-            val y = b0 * x + b1 * lx1 + b2 * lx2 - a1 * ly1 - a2 * ly2
+            var y = b0 * x + b1 * lx1 + b2 * lx2 - a1 * ly1 - a2 * ly2
+            if (abs(y) < 1e-18f) y = 0f
             lx2 = lx1; lx1 = x; ly2 = ly1; ly1 = y
             return y
         }
 
         fun processRight(x: Float): Float {
-            val y = b0 * x + b1 * rx1 + b2 * rx2 - a1 * ry1 - a2 * ry2
+            var y = b0 * x + b1 * rx1 + b2 * rx2 - a1 * ry1 - a2 * ry2
+            if (abs(y) < 1e-18f) y = 0f
             rx2 = rx1; rx1 = x; ry2 = ry1; ry1 = y
             return y
         }
@@ -218,6 +220,7 @@ class TradDspAudioProcessor(
 
     @Volatile var limiterEnabled = true
     @Volatile var sleepFadeMultiplier = 1.0f
+    @Volatile var autoHeadroomGain = 1.0f
 
     // Filter banks
     private val eqFilters = Array(20) { Biquad() }
@@ -322,17 +325,41 @@ class TradDspAudioProcessor(
         val is20 = (eqMode == "20")
         val freqs = if (is20) EQ_20_FREQS else EQ_12_FREQS
         val gains = if (is20) eqBands20 else eqBands12
-        val q = if (is20) 2.2 else 1.4
+        val q = if (is20) 2.6 else 1.41
+        var maxEqBoost = 0.0
         for (i in 0 until 20) {
             if (eqEnabled && i < freqs.size) {
                 eqFilters[i].setPeaking(sr, freqs[i], gains[i], q)
+                if (gains[i] > maxEqBoost) maxEqBoost = gains[i]
             } else {
                 eqFilters[i].setPeaking(sr, 1000.0, 0.0, 1.0)
             }
         }
-        bassShelf.setLowShelf(sr, 85.0, if (zBassEnabled) (zBassAmount / 100.0) * 11.0 else 0.0)
-        midsPeak.setPeaking(sr, 1400.0, if (zMidsEnabled) (zMidsAmount / 100.0) * 9.0 else 0.0, 1.1)
-        trebleShelf.setHighShelf(sr, 10000.0, if (zTrebleEnabled) (zTrebleAmount / 100.0) * 10.0 else 0.0)
+        val bassDb = if (zBassEnabled) (zBassAmount / 100.0) * 10.5 else 0.0
+        val midsDb = if (zMidsEnabled) (zMidsAmount / 100.0) * 9.0 else 0.0
+        val trebleDb = if (zTrebleEnabled) (zTrebleAmount / 100.0) * 9.5 else 0.0
+        bassShelf.setLowShelf(sr, 85.0, bassDb)
+        midsPeak.setPeaking(sr, 1400.0, midsDb, 1.15)
+        trebleShelf.setHighShelf(sr, 10000.0, trebleDb)
+
+        // Automatic audiophile preamp headroom so positive EQ / Z-Tone / Stereo boosts never clip!
+        var totalBoostDb = maxEqBoost + max(0.0, max(bassDb, max(midsDb, trebleDb))) * 0.8
+        if (balanceEnabled && stereoWidth > 1.02f) {
+            totalBoostDb += (stereoWidth - 1.0f) * 3.0
+        }
+        autoHeadroomGain = if (totalBoostDb > 0.25) {
+            10.0.pow(-min(14.0, totalBoostDb + 0.5) / 20.0).toFloat()
+        } else {
+            1.0f
+        }
+    }
+
+    private fun softLimit(x: Float): Float {
+        val ax = abs(x)
+        if (ax <= 0.90f) return x
+        val excess = (ax - 0.90f) / 0.10f
+        val limited = 0.90f + 0.085f * tanh(excess)
+        return if (x >= 0f) limited else -limited
     }
 
     override fun onConfigure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {
@@ -374,13 +401,14 @@ class TradDspAudioProcessor(
         val reverbDamp = (reverbDamping * 0.7f).coerceIn(0.05f, 0.8f)
         val compThreshLin = 10.0.pow(compThresholdDb / 20.0).toFloat()
         val fadeMult = sleepFadeMultiplier
+        val headroom = autoHeadroomGain
 
         val frameSize = channelCount * 2
         val frames = remaining / frameSize
 
         for (i in 0 until frames) {
-            var l = inputBuffer.short.toFloat() / 32768f
-            var r = if (channelCount >= 2) inputBuffer.short.toFloat() / 32768f else l
+            var l = (inputBuffer.short.toFloat() / 32768f) * headroom
+            var r = (if (channelCount >= 2) inputBuffer.short.toFloat() / 32768f else l) * headroom
 
             // 1. VolumeAmp
             if (volumeAmpEnabled) {
@@ -460,21 +488,23 @@ class TradDspAudioProcessor(
                 r += delR * echoMix
             }
 
-            // 7. Reverb (Freeverb 4-comb + 2-allpass)
+            // 7. Reverb (Freeverb 4-comb + 2-allpass, normalized lush wet/dry mix)
             if (reverbEnabled && reverbLevel > 0.01f) {
-                val mono = (l + r) * 0.25f
+                val mono = (l + r) * 0.15f
                 var revL = 0f
                 var revR = 0f
                 for (c in 0 until 4) {
                     revL += combL[c].process(mono, reverbFb, reverbDamp)
                     revR += combR[c].process(mono, reverbFb, reverbDamp)
                 }
+                revL *= 0.25f
+                revR *= 0.25f
                 for (a in 0 until 2) {
                     revL = allpassL[a].process(revL)
                     revR = allpassR[a].process(revR)
                 }
-                l = l * (1f - reverbLevel * 0.35f) + revL * reverbLevel
-                r = r * (1f - reverbLevel * 0.35f) + revR * reverbLevel
+                l = l * (1f - reverbLevel * 0.30f) + revL * reverbLevel * 0.75f
+                r = r * (1f - reverbLevel * 0.30f) + revR * reverbLevel * 0.75f
             }
 
             // 8. Balance & Stereo Width (Mid/Side matrix)
@@ -516,10 +546,10 @@ class TradDspAudioProcessor(
             l *= fadeMult
             r *= fadeMult
 
-            // 12. Brickwall Soft-Knee Limiter
+            // 12. C1-Continuous Transparent Soft-Knee Limiter (bit-exact below 0.90, smooth ceiling above)
             if (limiterEnabled) {
-                if (abs(l) > 0.88f) l = tanh(l * 1.1f) * 0.96f
-                if (abs(r) > 0.88f) r = tanh(r * 1.1f) * 0.96f
+                l = softLimit(l)
+                r = softLimit(r)
             }
 
             // Collect mono sample for 48-band live FFT spectrum

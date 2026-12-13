@@ -113,9 +113,9 @@ DEFAULT_DSP_STATE = {
     "echo_delay_ms": 240.0,
     "echo_intensity": 0.35,
     "echo_feedback": 0.35,
-    # 7. Balance (-1.0 Left to +1.0 Right) & Stereo Width (0.0 to 1.0)
+    # 7. Balance (-1.0 Left to +1.0 Right) & Stereo Width (0.0 = pure stereo bypass to 1.0)
     "balance": 0.0,
-    "stereo_width": 0.2,
+    "stereo_width": 0.0,
     # 8. Speed (0.50x to 2.00x)
     "speed": 1.0,
     # 9. Tone / Pitch (-12 to +12 semitones)

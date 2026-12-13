@@ -43,6 +43,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "watched_folders_initialized": False,
     "download_music_dir": str(Path.home() / "Music" / "Trad Downloads"),
     "download_video_dir": str(Path.home() / "Videos" / "Trad Downloads"),
+    "audio_engine_v2_migrated": False,
     "custom_eq_presets": {},  # name -> list[float] (12 bands)
     "dsp": copy.deepcopy(DEFAULT_DSP_STATE),
     "last_active_tab": "music",
@@ -85,6 +86,14 @@ class SettingsManager:
                     existing.append(d)
             self.data["watched_folders"] = existing
             self.data["watched_folders_initialized"] = True
+        # One-time Hi-Fi audio fix: reset legacy clipping default stereo_width=0.2 -> 0.0 (pure stereo)
+        if not self.data.get("audio_engine_v2_migrated"):
+            dsp = self.data.get("dsp", {})
+            if isinstance(dsp, dict) and abs(float(dsp.get("stereo_width", 0.0)) - 0.2) < 0.015:
+                dsp["stereo_width"] = 0.0
+            self.data["volume"] = min(1.0, float(self.data.get("volume", 0.85)))
+            self.data["audio_engine_v2_migrated"] = True
+            self.save()
 
     def save(self) -> None:
         ensure_directories()

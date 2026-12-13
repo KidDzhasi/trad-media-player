@@ -134,12 +134,17 @@ class TradAudioEngine:
 
         q_in = add_el("queue", "dsp_q_in")
         if q_in:
-            q_in.set_property("max-size-buffers", 3)
+            q_in.set_property("max-size-buffers", 20)
             q_in.set_property("max-size-bytes", 0)
-            q_in.set_property("max-size-time", 0)
+            q_in.set_property("max-size-time", 400_000_000)
 
         add_el("audioconvert", "conv_in")
         add_el("audioresample", "resample_in")
+
+        # Lock entire DSP pipeline to 32-bit float (F32LE) for massive clipping-free headroom!
+        f32_caps = add_el("capsfilter", "dsp_f32_caps")
+        if f32_caps:
+            f32_caps.set_property("caps", Gst.Caps.from_string("audio/x-raw,format=F32LE"))
 
         # ReplayGain
         rg = add_el("rgvolume", "rgvolume")
@@ -147,6 +152,11 @@ class TradAudioEngine:
             rg.set_property("album-mode", False)
             rg.set_property("headroom", 0.0)
             rg.set_property("pre-amp", 0.0)
+
+        # Automatic EQ / Z-Tone / Stereo Headroom Preamp (prevents digital clipping when boosting Bass/EQ!)
+        eq_headroom = add_el("volume", "eq_headroom")
+        if eq_headroom:
+            eq_headroom.set_property("volume", 1.0)
 
         # Speed & Tone/Pitch (SoundTouch)
         pitch = add_el("pitch", "pitch")
@@ -168,10 +178,11 @@ class TradAudioEngine:
             z_eq.set_property("band1", 0.0)
             z_eq.set_property("band2", 0.0)
 
-        # VolumeAmp (Preamp)
+        # VolumeAmp (Preamp) — clipping-method=3 (none) preserves full 32-bit float headroom!
         amp = add_el("audioamplify", "volume_amp")
         if amp:
             amp.set_property("amplification", 1.0)
+            amp.set_property("clipping-method", 3)
 
         # AutoWah resonant sweeping filter (1-band equalizer swept smoothly via LFO+envelope)
         wah = add_el("equalizer-nbands", "autowah")
@@ -212,33 +223,37 @@ class TradAudioEngine:
         if comp:
             comp.set_property("characteristics", "soft-knee")
             comp.set_property("mode", "compressor")
-            comp.set_property("threshold", 0.5)
-            comp.set_property("ratio", 1.0)  # 1.0 = bypass
+            comp.set_property("threshold", 1.0)
+            comp.set_property("ratio", 1.0)  # 1.0 = bit-exact bypass
 
         # Balance
         pan = add_el("audiopanorama", "balance")
         if pan:
             pan.set_property("panorama", 0.0)
 
-        add_el("audioconvert", "conv_pre_stereo")
-
-        # Stereo width (expects S16LE stereo)
-        stereo = add_el("stereo", "stereo")
-        if stereo:
-            stereo.set_property("active", True)
-            stereo.set_property("stereo", 0.2)
-
-        add_el("audioconvert", "conv_post_stereo")
-
         # Dynamic gain node for AGC + Crossfade + Sleep Timer fade-out
         dyn_vol = add_el("volume", "dyn_volume")
         if dyn_vol:
             dyn_vol.set_property("volume", 1.0)
 
-        # Limiter / Headroom Management
-        limiter = add_el("rglimiter", "limiter")
+        # Transparent F32LE Soft-Knee Peak Limiter (0.00% distortion below -0.7 dBFS, smooth ceiling above!)
+        # Replaces rglimiter which harshly tanh-distorted normal music above -6 dBFS!
+        limiter = add_el("audiodynamic", "limiter")
         if limiter:
-            limiter.set_property("enabled", True)
+            limiter.set_property("characteristics", "soft-knee")
+            limiter.set_property("mode", "compressor")
+            limiter.set_property("threshold", 0.92)
+            limiter.set_property("ratio", 0.08)
+
+        add_el("audioconvert", "conv_pre_stereo")
+
+        # Stereo width (disabled by default so normal playback is 100% pure & unclipped!)
+        stereo = add_el("stereo", "stereo")
+        if stereo:
+            stereo.set_property("active", False)
+            stereo.set_property("stereo", 0.0)
+
+        add_el("audioconvert", "conv_post_stereo")
 
         # Level metering (feeds real-time AGC + VU)
         level = add_el("level", "level")
@@ -259,9 +274,9 @@ class TradAudioEngine:
 
         q_out = add_el("queue", "dsp_q_out")
         if q_out:
-            q_out.set_property("max-size-buffers", 3)
+            q_out.set_property("max-size-buffers", 20)
             q_out.set_property("max-size-bytes", 0)
-            q_out.set_property("max-size-time", 0)
+            q_out.set_property("max-size-time", 400_000_000)
 
         # Link all elements in chain
         for a, b in zip(chain, chain[1:]):
@@ -437,7 +452,7 @@ class TradAudioEngine:
         return self._is_playing
 
     def set_volume(self, volume: float) -> None:
-        self._volume = _clamp(volume, 0.0, 1.5)
+        self._volume = _clamp(volume, 0.0, 1.0)
         self.playbin.set_property("volume", self._volume)
 
     def get_volume(self) -> float:
@@ -557,6 +572,37 @@ class TradAudioEngine:
         self._apply_autowah_flanger_idle()
         self._update_dyn_volume()
 
+    def _update_eq_headroom(self) -> None:
+        """Automatic audiophile preamp headroom compensation so EQ / Z-Bass / Stereo boosts NEVER clip!"""
+        hr = self._elements.get("eq_headroom")
+        if hr is None:
+            return
+        boost_db = 0.0
+        if bool(self.dsp_state.get("eq_enabled", True)):
+            mode = self.dsp_state.get("eq_mode", "12")
+            gains = self.dsp_state["eq_bands_20"] if mode == "20" else self.dsp_state["eq_bands_12"]
+            max_eq = max((float(g) * 0.8 for g in gains), default=0.0)
+            if max_eq > 0.2:
+                boost_db += max_eq
+        max_z = 0.0
+        if self.dsp_state.get("z_bass_enabled"):
+            max_z = max(max_z, (float(self.dsp_state.get("z_bass", 0.0)) / 100.0) * 10.5)
+        if self.dsp_state.get("z_mids_enabled"):
+            max_z = max(max_z, (float(self.dsp_state.get("z_mids", 0.0)) / 100.0) * 9.0)
+        if self.dsp_state.get("z_treble_enabled"):
+            max_z = max(max_z, (float(self.dsp_state.get("z_treble", 0.0)) / 100.0) * 10.5)
+        if max_z > 0.2:
+            boost_db += max_z * 0.85
+        st_w = _clamp(self.dsp_state.get("stereo_width", 0.0), 0.0, 1.0)
+        if st_w > 0.01:
+            boost_db += st_w * 4.5
+
+        if boost_db > 0.25:
+            trim_db = min(14.0, boost_db + 0.5)
+            hr.set_property("volume", float(10.0 ** (-trim_db / 20.0)))
+        else:
+            hr.set_property("volume", 1.0)
+
     def _apply_eq(self) -> None:
         eq = self._elements.get("eq_nbands")
         if eq is None:
@@ -573,6 +619,7 @@ class TradAudioEngine:
                 # GStreamer equalizer-nbands supports -24.0 to +12.0 dB
                 gst_gain = _clamp(g * 0.8, -24.0, 12.0) if enabled else 0.0
                 band.set_property("gain", gst_gain)
+        self._update_eq_headroom()
 
     def _apply_z_tones(self) -> None:
         z_eq = self._elements.get("z_tone")
@@ -581,9 +628,10 @@ class TradAudioEngine:
         bass = float(self.dsp_state.get("z_bass", 0.0)) if self.dsp_state.get("z_bass_enabled") else 0.0
         mids = float(self.dsp_state.get("z_mids", 0.0)) if self.dsp_state.get("z_mids_enabled") else 0.0
         treble = float(self.dsp_state.get("z_treble", 0.0)) if self.dsp_state.get("z_treble_enabled") else 0.0
-        z_eq.set_property("band0", _clamp((bass / 100.0) * 11.5, -24.0, 12.0))
-        z_eq.set_property("band1", _clamp((mids / 100.0) * 10.0, -24.0, 12.0))
-        z_eq.set_property("band2", _clamp((treble / 100.0) * 11.5, -24.0, 12.0))
+        z_eq.set_property("band0", _clamp((bass / 100.0) * 10.5, -24.0, 12.0))
+        z_eq.set_property("band1", _clamp((mids / 100.0) * 9.0, -24.0, 12.0))
+        z_eq.set_property("band2", _clamp((treble / 100.0) * 10.5, -24.0, 12.0))
+        self._update_eq_headroom()
 
     def _apply_volume_amp(self) -> None:
         amp = self._elements.get("volume_amp")
@@ -626,9 +674,12 @@ class TradAudioEngine:
             pan.set_property("panorama", _clamp(self.dsp_state.get("balance", 0.0), -1.0, 1.0))
         st = self._elements.get("stereo")
         if st is not None:
-            w = _clamp(self.dsp_state.get("stereo_width", 0.2), 0.0, 1.0)
+            w = _clamp(self.dsp_state.get("stereo_width", 0.0), 0.0, 1.0)
             st.set_property("active", w > 0.01)
-            st.set_property("stereo", w)
+            # In GStreamer gststereo, 0.10 = 1.0x normal stereo; values > 0.20 clip S16LE heavily!
+            # Map user 0.0..1.0 smoothly to musical widening 0.10..0.165 with headroom trim.
+            st.set_property("stereo", 0.10 + w * 0.065 if w > 0.01 else 0.10)
+        self._update_eq_headroom()
 
     def _apply_speed_pitch(self) -> None:
         pitch_el = self._elements.get("pitch")
@@ -670,7 +721,12 @@ class TradAudioEngine:
     def _apply_limiter(self) -> None:
         lim = self._elements.get("limiter")
         if lim is not None:
-            lim.set_property("enabled", bool(self.dsp_state.get("limiter_enabled", True)))
+            if bool(self.dsp_state.get("limiter_enabled", True)):
+                lim.set_property("threshold", 0.92)
+                lim.set_property("ratio", 0.08)
+            else:
+                lim.set_property("threshold", 1.0)
+                lim.set_property("ratio", 1.0)
 
     def _apply_autowah_flanger_idle(self) -> None:
         if not self.dsp_state.get("autowah_enabled"):

@@ -63,8 +63,8 @@ const List<ReverbPreset> reverbPresets = [
 Map<String, dynamic> defaultDspState() => {
       'eq_enabled': true,
       'eq_mode': '12',
-      'eq_preset': 'Stellio Signature',
-      'eq_bands_12': List<double>.from(eqPresets12['Stellio Signature']!),
+      'eq_preset': 'Flat',
+      'eq_bands_12': List<double>.filled(12, 0.0),
       'eq_bands_20': List<double>.filled(20, 0.0),
       'volume_amp_enabled': false,
       'volume_amp': 0.0,
