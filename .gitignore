@@ -34,3 +34,9 @@ mobile/android/gradlew
 mobile/android/gradlew.bat
 mobile/android/gradle/wrapper/
 dist-mobile/
+
+# Native Android (Jetpack Compose)
+android-native/.gradle/
+android-native/build/
+android-native/app/build/
+android-native/local.properties

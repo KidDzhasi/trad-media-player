@@ -1,0 +1,393 @@
+package io.trad.mediaplayer.ui
+
+import android.graphics.BitmapFactory
+import android.util.LruCache
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode as AnimRepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import io.trad.mediaplayer.core.ResolvedTradPalette
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
+import kotlin.math.max
+import kotlin.math.roundToInt
+
+private val bitmapCache = object : LruCache<String, ImageBitmap>(64) {}
+
+@Composable
+fun rememberDiskImage(path: String?): ImageBitmap? {
+    var bmp by remember(path) { mutableStateOf(path?.let { bitmapCache.get(it) }) }
+    LaunchedEffect(path) {
+        if (path.isNullOrBlank()) {
+            bmp = null
+            return@LaunchedEffect
+        }
+        val cached = bitmapCache.get(path)
+        if (cached != null) {
+            bmp = cached
+            return@LaunchedEffect
+        }
+        val loaded = withContext(Dispatchers.IO) {
+            try {
+                val f = File(path)
+                if (f.exists()) BitmapFactory.decodeFile(path)?.asImageBitmap() else null
+            } catch (_: Exception) {
+                null
+            }
+        }
+        if (loaded != null) {
+            bitmapCache.put(path, loaded)
+            bmp = loaded
+        }
+    }
+    return bmp
+}
+
+@Composable
+fun TradCoverArt(
+    coverPath: String?,
+    palette: ResolvedTradPalette,
+    size: Dp,
+    isPlaying: Boolean = false,
+    progress: Float = 0f,
+    allowVinyl: Boolean = true,
+    modifier: Modifier = Modifier
+) {
+    val img = rememberDiskImage(coverPath)
+    val isVinyl = allowVinyl && palette.spec.coverStyle == "vinyl"
+
+    if (!isVinyl) {
+        val radius = if (size > 80.dp) 20.dp else 10.dp
+        Box(
+            modifier = modifier
+                .size(size)
+                .clip(RoundedCornerShape(radius))
+                .background(Brush.linearGradient(listOf(palette.accent, palette.secondary))),
+            contentAlignment = Alignment.Center
+        ) {
+            if (img != null) {
+                Image(
+                    bitmap = img,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+            } else {
+                Icon(
+                    Icons.Rounded.MusicNote,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(size * 0.44f)
+                )
+            }
+        }
+        return
+    }
+
+    // Rotating Vinyl Classic Disc with Orbital Progress Ring!
+    val angle = if (isPlaying) {
+        val inf = rememberInfiniteTransition(label = "vinyl")
+        inf.animateFloat(
+            initialValue = 0f,
+            targetValue = 360f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 15000, easing = LinearEasing),
+                repeatMode = AnimRepeatMode.Restart
+            ),
+            label = "vinylAngle"
+        ).value
+    } else 0f
+
+    Box(modifier = modifier.size(size), contentAlignment = Alignment.Center) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val stroke = 4.dp.toPx()
+            val inset = stroke / 2f
+            val arcSize = Size(this.size.width - stroke, this.size.height - stroke)
+            drawArc(
+                color = palette.textMuted.copy(alpha = 0.22f),
+                startAngle = 0f,
+                sweepAngle = 360f,
+                useCenter = false,
+                topLeft = Offset(inset, inset),
+                size = arcSize,
+                style = Stroke(width = stroke)
+            )
+            drawArc(
+                color = palette.accent,
+                startAngle = -90f,
+                sweepAngle = 360f * progress.coerceIn(0f, 1f),
+                useCenter = false,
+                topLeft = Offset(inset, inset),
+                size = arcSize,
+                style = Stroke(width = stroke, cap = StrokeCap.Round)
+            )
+        }
+        Box(
+            modifier = Modifier
+                .size(size * 0.87f)
+                .rotate(angle)
+                .clip(CircleShape)
+                .background(Color(0xFF141414)),
+            contentAlignment = Alignment.Center
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(size * 0.72f)
+                    .clip(CircleShape)
+                    .background(Brush.linearGradient(listOf(palette.accent, palette.secondary))),
+                contentAlignment = Alignment.Center
+            ) {
+                if (img != null) {
+                    Image(
+                        bitmap = img,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                } else {
+                    Icon(Icons.Rounded.MusicNote, null, tint = Color.White, modifier = Modifier.size(size * 0.3f))
+                }
+            }
+            Box(
+                modifier = Modifier
+                    .size(size * 0.16f)
+                    .clip(CircleShape)
+                    .background(palette.bg)
+                    .border(2.dp, palette.accent, CircleShape)
+            )
+        }
+    }
+}
+
+@Composable
+fun WaveformSeekBar(
+    peaks: List<Float>,
+    fraction: Float,
+    palette: ResolvedTradPalette,
+    onSeek: (Float) -> Unit,
+    loopA: Float? = null,
+    loopB: Float? = null,
+    height: Dp = 42.dp,
+    modifier: Modifier = Modifier
+) {
+    Canvas(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(height)
+            .pointerInput(onSeek) {
+                detectTapGestures { offset ->
+                    if (size.width > 0) onSeek((offset.x / size.width).coerceIn(0f, 1f))
+                }
+            }
+            .pointerInput(onSeek) {
+                detectDragGestures { change, _ ->
+                    change.consume()
+                    if (size.width > 0) onSeek((change.position.x / size.width).coerceIn(0f, 1f))
+                }
+            }
+    ) {
+        if (peaks.isEmpty() || size.width <= 0f) return@Canvas
+        val n = peaks.size
+        val step = size.width / n
+        val barW = max(2f, step * 0.56f)
+        val midY = size.height * 0.5f
+        val playX = fraction.coerceIn(0f, 1f) * size.width
+
+        if (loopA != null && loopB != null) {
+            val aX = loopA * size.width
+            val bX = loopB * size.width
+            drawRoundRect(
+                color = palette.accent.copy(alpha = 0.2f),
+                topLeft = Offset(aX, 2f),
+                size = Size((bX - aX).coerceAtLeast(2f), size.height - 4f),
+                cornerRadius = CornerRadius(6f, 6f)
+            )
+        }
+
+        for (i in 0 until n) {
+            val x = i * step + (step - barW) * 0.5f
+            val bh = max(4f, peaks[i] * (size.height - 6f))
+            val color = if (x + barW * 0.5f <= playX) {
+                val t = i.toFloat() / max(1, n - 1)
+                lerp(palette.accent, palette.secondary, t)
+            } else {
+                palette.textMuted.copy(alpha = 0.28f)
+            }
+            drawRoundRect(
+                color = color,
+                topLeft = Offset(x, midY - bh * 0.5f),
+                size = Size(barW, bh),
+                cornerRadius = CornerRadius(barW * 0.5f, barW * 0.5f)
+            )
+        }
+
+        val needleX = playX.coerceIn(2f, size.width - 2f)
+        drawRoundRect(
+            color = palette.accent,
+            topLeft = Offset(needleX - 1.5f, 1f),
+            size = Size(3f, size.height - 2f),
+            cornerRadius = CornerRadius(2f, 2f)
+        )
+    }
+}
+
+@Composable
+fun SpectrumVisualizer(
+    bandsDb: List<Double>,
+    palette: ResolvedTradPalette,
+    height: Dp = 44.dp,
+    modifier: Modifier = Modifier
+) {
+    Canvas(modifier = modifier.fillMaxWidth().height(height)) {
+        val n = bandsDb.size
+        if (n == 0 || size.width <= 0f) return@Canvas
+        val step = size.width / n
+        val barW = max(2f, step * 0.62f)
+        for (i in 0 until n) {
+            val norm = ((bandsDb[i].toFloat() + 76f) / 76f).coerceIn(0.05f, 1f)
+            val bh = norm * (size.height - 4f)
+            val x = i * step + (step - barW) * 0.5f
+            val t = i.toFloat() / max(1, n - 1)
+            val col = lerp(palette.accent, palette.secondary, t).copy(alpha = 0.88f)
+            drawRoundRect(
+                color = col,
+                topLeft = Offset(x, size.height - bh),
+                size = Size(barW, bh),
+                cornerRadius = CornerRadius(barW * 0.5f, barW * 0.5f)
+            )
+        }
+    }
+}
+
+@Composable
+fun InteractiveEqCurve(
+    gains: List<Double>,
+    palette: ResolvedTradPalette,
+    onBandChanged: (Int, Double) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(155.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(palette.bg.copy(alpha = 0.65f))
+            .border(1.dp, palette.accent.copy(alpha = 0.28f), RoundedCornerShape(14.dp))
+    ) {
+        Canvas(
+            modifier = Modifier
+                .fillMaxSize()
+                .pointerInput(gains.size) {
+                    detectTapGestures { pos ->
+                        if (gains.isEmpty() || size.width <= 0 || size.height <= 0) return@detectTapGestures
+                        val idx = ((pos.x / size.width) * gains.size).toInt().coerceIn(0, gains.lastIndex)
+                        val normY = 1f - ((pos.y - 14f) / (size.height - 28f)).coerceIn(0f, 1f)
+                        val db = ((normY * 24.0) - 12.0)
+                        onBandChanged(idx, (db * 10.0).roundToInt() / 10.0)
+                    }
+                }
+                .pointerInput(gains.size) {
+                    detectDragGestures { change, _ ->
+                        change.consume()
+                        if (gains.isEmpty() || size.width <= 0 || size.height <= 0) return@detectDragGestures
+                        val idx = ((change.position.x / size.width) * gains.size).toInt().coerceIn(0, gains.lastIndex)
+                        val normY = 1f - ((change.position.y - 14f) / (size.height - 28f)).coerceIn(0f, 1f)
+                        val db = ((normY * 24.0) - 12.0)
+                        onBandChanged(idx, (db * 10.0).roundToInt() / 10.0)
+                    }
+                }
+        ) {
+            if (gains.isEmpty()) return@Canvas
+            val n = gains.size
+            val midY = size.height * 0.5f
+            val gridColor = palette.textMuted.copy(alpha = 0.16f)
+            for (frac in listOf(0.25f, 0.5f, 0.75f)) {
+                val y = size.height * frac
+                drawLine(gridColor, Offset(12f, y), Offset(size.width - 12f, y), strokeWidth = 1.5f)
+            }
+
+            val pts = List(n) { i ->
+                val x = 16f + (i.toFloat() / max(1, n - 1)) * (size.width - 32f)
+                val norm = (gains[i].toFloat().coerceIn(-12f, 12f) + 12f) / 24f
+                val y = (size.height - 16f) - norm * (size.height - 32f)
+                Offset(x, y)
+            }
+
+            val path = Path().apply {
+                moveTo(pts.first().x, pts.first().y)
+                for (i in 0 until pts.lastIndex) {
+                    val p0 = pts[i]
+                    val p1 = pts[i + 1]
+                    val cx = (p0.x + p1.x) * 0.5f
+                    cubicTo(cx, p0.y, cx, p1.y, p1.x, p1.y)
+                }
+            }
+
+            val fill = Path().apply {
+                addPath(path)
+                lineTo(pts.last().x, midY)
+                lineTo(pts.first().x, midY)
+                close()
+            }
+            drawPath(
+                path = fill,
+                brush = Brush.verticalGradient(
+                    listOf(palette.accent.copy(alpha = 0.34f), palette.secondary.copy(alpha = 0.06f))
+                )
+            )
+            drawPath(
+                path = path,
+                brush = Brush.horizontalGradient(listOf(palette.accent, palette.secondary)),
+                style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
+            )
+            for (pt in pts) {
+                drawCircle(palette.accent, radius = 4.5.dp.toPx(), center = pt)
+                drawCircle(palette.bg, radius = 2.dp.toPx(), center = pt)
+            }
+        }
+    }
+}
