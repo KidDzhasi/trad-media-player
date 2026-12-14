@@ -38,6 +38,7 @@ import io.trad.mediaplayer.ui.*
 class MainActivity : ComponentActivity() {
 
     private val vm: TradPlayerViewModel by viewModels()
+    private val sharedImportUrlState = mutableStateOf<String?>(null)
 
     private val permLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -66,8 +67,20 @@ class MainActivity : ComponentActivity() {
             var showNowPlaying by remember { mutableStateOf(false) }
             var showVideoTheater by remember { mutableStateOf(false) }
             var showPreferences by remember { mutableStateOf(false) }
+            var showImportScreen by remember { mutableStateOf(false) }
+            var importInitialUrl by remember { mutableStateOf("") }
             var showSleepDialog by remember { mutableStateOf(false) }
             var showStreamDialog by remember { mutableStateOf(false) }
+
+            val incomingShare by sharedImportUrlState
+            LaunchedEffect(incomingShare) {
+                val url = incomingShare
+                if (!url.isNullOrBlank()) {
+                    importInitialUrl = url
+                    showImportScreen = true
+                    sharedImportUrlState.value = null
+                }
+            }
 
             MaterialTheme(colorScheme = p.toColorScheme()) {
                 when {
@@ -77,6 +90,18 @@ class MainActivity : ComponentActivity() {
                             vm = vm,
                             onBack = { showVideoTheater = false },
                             onOpenEq = { showVideoTheater = false; tabIndex = 2 }
+                        )
+                    }
+                    showImportScreen -> {
+                        ImportMediaScreen(
+                            state = state,
+                            vm = vm,
+                            initialUrl = importInitialUrl,
+                            onClose = {
+                                showImportScreen = false
+                                importInitialUrl = ""
+                            },
+                            onOpenVideoTheater = { showVideoTheater = true }
                         )
                     }
                     showNowPlaying -> {
@@ -179,13 +204,18 @@ class MainActivity : ComponentActivity() {
                                                 onDismissRequest = { menuExpanded = false }
                                             ) {
                                                 DropdownMenuItem(
+                                                    text = { Text("Import & Download Playlist / Song…") },
+                                                    leadingIcon = { Icon(Icons.Rounded.CloudDownload, null) },
+                                                    onClick = { menuExpanded = false; importInitialUrl = ""; showImportScreen = true }
+                                                )
+                                                DropdownMenuItem(
                                                     text = { Text("Rescan Device Media") },
                                                     leadingIcon = { Icon(Icons.Rounded.Refresh, null) },
                                                     onClick = { menuExpanded = false; requestMediaPermissionsAndScan() }
                                                 )
                                                 DropdownMenuItem(
-                                                    text = { Text("Play Stream URL…") },
-                                                    leadingIcon = { Icon(Icons.Rounded.CloudDownload, null) },
+                                                    text = { Text("Play Direct Stream URL…") },
+                                                    leadingIcon = { Icon(Icons.Rounded.Link, null) },
                                                     onClick = { menuExpanded = false; showStreamDialog = true }
                                                 )
                                                 HorizontalDivider()
@@ -244,6 +274,9 @@ class MainActivity : ComponentActivity() {
                                                     tint = p.textPrimary
                                                 )
                                             }
+                                        }
+                                        IconButton(onClick = { importInitialUrl = ""; showImportScreen = true }) {
+                                            Icon(Icons.Rounded.CloudDownload, "Import & Download", tint = p.textPrimary)
                                         }
                                         IconButton(onClick = { showPreferences = true }) {
                                             Icon(Icons.Rounded.Palette, null, tint = p.accent)
@@ -393,10 +426,18 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleIncomingIntent(intent: Intent?) {
-        if (intent?.action == Intent.ACTION_VIEW) {
-            val data = intent.data ?: return
-            val mime = intent.type ?: ""
-            vm.playExternalUri(data, isVideo = mime.startsWith("video/"))
+        when (intent?.action) {
+            Intent.ACTION_VIEW -> {
+                val data = intent.data ?: return
+                val mime = intent.type ?: ""
+                vm.playExternalUri(data, isVideo = mime.startsWith("video/"))
+            }
+            Intent.ACTION_SEND -> {
+                val sharedText = intent.getStringExtra(Intent.EXTRA_TEXT)?.trim()
+                if (!sharedText.isNullOrEmpty()) {
+                    sharedImportUrlState.value = sharedText
+                }
+            }
         }
     }
 

@@ -706,6 +706,77 @@ class TradPlayerViewModel(app: Application) : AndroidViewModel(app) {
         if (!silent) showStatus("Sleep timer cancelled")
     }
 
+    fun onImportDownloadFinished(
+        savedDisplayNames: List<String>,
+        playlistName: String,
+        isVideo: Boolean
+    ) {
+        viewModelScope.launch(Dispatchers.IO) {
+            // Brief settle delay so Android MediaStore commits newly inserted files
+            delay(450L)
+            val (audios, videos) = TradMediaScanner.scanAll(getApplication())
+            withContext(Dispatchers.Main) {
+                _state.update {
+                    it.copy(
+                        audioItems = audios,
+                        videoItems = videos,
+                        isScanning = false,
+                        permissionGranted = true
+                    )
+                }
+                if (playlistName.isNotBlank() && !isVideo) {
+                    val normTargets = savedDisplayNames.map { it.lowercase() }.toSet()
+                    val matchedIds = audios.filter { item ->
+                        val base = File(item.path).nameWithoutExtension.lowercase()
+                        val folder = item.folder.lowercase()
+                        base in normTargets ||
+                            normTargets.any { t -> base.contains(t) || t.contains(item.title.lowercase()) } ||
+                            folder == TradMediaImporter.sanitizeFilename(playlistName).lowercase()
+                    }.map { it.id }
+
+                    if (matchedIds.isNotEmpty()) {
+                        val existing = _state.value.playlists.firstOrNull {
+                            it.name.equals(playlistName, ignoreCase = true)
+                        }
+                        if (existing != null) {
+                            val merged = (existing.itemIds + matchedIds).distinct()
+                            val updated = _state.value.playlists.map { pl ->
+                                if (pl.id == existing.id) pl.copy(itemIds = merged) else pl
+                            }
+                            _state.update { it.copy(playlists = updated) }
+                        } else {
+                            val newPl = TradPlaylist(
+                                id = "pl_${System.currentTimeMillis()}",
+                                name = playlistName,
+                                itemIds = matchedIds
+                            )
+                            _state.update { it.copy(playlists = it.playlists + newPl) }
+                        }
+                        saveSettings()
+                    }
+                }
+                val label = if (isVideo) "video(s)" else "song(s)"
+                showStatus("Imported ${savedDisplayNames.size} $label into your library")
+            }
+        }
+    }
+
+    fun playRecentImported(savedDisplayNames: List<String>, isVideo: Boolean) {
+        val pool = if (isVideo) _state.value.videoItems else _state.value.audioItems
+        if (pool.isEmpty()) return
+        val normTargets = savedDisplayNames.map { it.lowercase() }
+        val matched = pool.filter { item ->
+            val base = File(item.path).nameWithoutExtension.lowercase()
+            val tLow = item.title.lowercase()
+            normTargets.any { target -> base == target || base.contains(target) || target.contains(tLow) }
+        }
+        if (matched.isNotEmpty()) {
+            playQueue(matched, 0)
+        } else {
+            playQueue(pool, 0)
+        }
+    }
+
     fun showStatus(msg: String) {
         statusJob?.cancel()
         _state.update { it.copy(statusBanner = msg) }
