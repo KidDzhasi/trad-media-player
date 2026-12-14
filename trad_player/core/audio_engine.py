@@ -1,4 +1,4 @@
-"""Full GStreamer audio/video engine implementing Stellio's 12/20-band EQ and all 14 sound effects."""
+"""Full GStreamer audio/video engine implementing 12/20-band EQ and all 14 sound effects."""
 
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ def _clamp(val: float, lo: float, hi: float) -> float:
 class TradAudioEngine:
     """Native GStreamer playbin + 14-effect DSP bin + gtk4paintablesink video engine.
 
-    Implemented Stellio DSP chain:
+    Implemented Trad DSP chain:
       1.  VolumeAmp (Preamp)            -> audioamplify
       2.  Z-Bass                        -> equalizer-3bands (band0)
       3.  Z-Mids                        -> equalizer-3bands (band1)
@@ -50,7 +50,7 @@ class TradAudioEngine:
       14. Limiter / Headroom Guard      -> rglimiter
 
     Plus:
-      - 12-band (Stellio exact) & 20-band (Premium Pro) parametric/graphic equalizer
+      - 12-band (Trad exact) & 20-band (Premium Pro) parametric/graphic equalizer
       - ReplayGain (rgvolume Track/Album mode)
       - Gapless playback (about-to-finish pre-queue)
       - Crossfade volume ramp
@@ -490,7 +490,7 @@ class TradAudioEngine:
             self.playbin.set_property("current-text", index)
 
     # ------------------------------------------------------------------
-    # Full Stellio EQ + 14 Audio Effects Application
+    # Full Trad EQ + 14 Audio Effects Application
     # ------------------------------------------------------------------
     def load_dsp_state(self, state: dict[str, Any]) -> None:
         for k, v in state.items():

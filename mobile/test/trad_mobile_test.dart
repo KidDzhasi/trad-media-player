@@ -27,7 +27,7 @@ void main() {
     expect(activeLyricIndex(lines, 11.6, offsetSec: 0.5), 2);
   });
 
-  test('All 8 Stellio themes & Auto Day/Night resolver work', () {
+  test('All 8 Trad themes & Auto Day/Night resolver work', () {
     expect(allTradThemes.length, 8);
     expect(
       resolveActiveThemeId(
@@ -51,7 +51,7 @@ void main() {
     );
   });
 
-  test('Controller applies Stellio 12/20-band EQ presets, 14 DSP params & playlists', () {
+  test('Controller applies Trad 12/20-band EQ presets, 14 DSP params & playlists', () {
     final c = TradPlayerController();
     c.applyEqPreset('Bass Boost');
     expect(c.dsp['eq_preset'], 'Bass Boost');
@@ -84,7 +84,7 @@ void main() {
     // Switch to EQ & 14 FX Studio tab
     await tester.tap(find.text('EQ & 14 FX'));
     await tester.pumpAndSettle();
-    expect(find.text('Stellio Equalizer'), findsOneWidget);
+    expect(find.text('Trad Equalizer'), findsOneWidget);
     expect(find.text('1. VolumeAmp'), findsOneWidget);
   });
 }

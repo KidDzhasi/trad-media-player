@@ -9,7 +9,7 @@ import java.nio.ByteBuffer
 import kotlin.math.*
 
 /**
- * Real-time Stellio-grade DSP AudioProcessor for Android Media3 (ExoPlayer):
+ * Real-time Trad Hi-Fi DSP AudioProcessor for Android Media3 (ExoPlayer):
  * - 12-Band (31Hz..20kHz) & 20-Band Pro RBJ Biquad Parametric Equalizer
  * - All 14 Live Sound Effects: VolumeAmp, Z-Bass, Z-Mids, Z-Treble, Reverb (7 rooms),
  *   Echo, Balance & Stereo Width, Compression, AGC, AutoWah, Flanger, Limiter

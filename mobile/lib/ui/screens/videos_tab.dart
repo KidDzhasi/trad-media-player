@@ -145,7 +145,7 @@ class _VideosTabState extends State<VideosTab> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Tap Scan Device Media to discover your videos and play them in YouTube-style Fullscreen Theater with live Stellio 14-FX audio.',
+            'Tap Scan Device Media to discover your videos and play them in YouTube-style Fullscreen Theater with live Trad 14-FX audio.',
             textAlign: TextAlign.center,
             style: TextStyle(color: p.textMuted, fontSize: 13),
           ),

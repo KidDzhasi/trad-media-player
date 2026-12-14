@@ -1,4 +1,4 @@
-"""Custom Cairo GTK4 widgets: Stellio Waveform Seekbar, Live Spectrum Visualizer, Vinyl/Cover Art, and Parametric EQ Curve."""
+"""Custom Cairo GTK4 widgets: Waveform Seekbar, Live Spectrum Visualizer, Vinyl/Cover Art, and Parametric EQ Curve."""
 
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ def _rounded_rect(cr: cairo.Context, x: float, y: float, w: float, h: float, r: 
 
 
 class WaveformSeekBar(Gtk.DrawingArea):
-    """Stellio's iconic horizontal mirrored waveform seekbar with smooth click/drag scrubbing."""
+    """Iconic horizontal mirrored waveform seekbar with smooth click/drag scrubbing."""
 
     def __init__(self, on_seek_fraction: Callable[[float], None]):
         super().__init__()
@@ -126,6 +126,7 @@ class WaveformSeekBar(Gtk.DrawingArea):
         acc = self._palette.norm(self._palette.accent) if self._palette else (0.0, 0.88, 0.78)
         sec = self._palette.norm(self._palette.secondary) if self._palette else (0.31, 0.53, 0.97)
         txt = self._palette.norm(self._palette.text) if self._palette else (0.95, 0.96, 0.98)
+        style = self._palette.spec.seekbar_style if self._palette else "waveform"
 
         # Optional A-B loop shaded region
         if self._ab_a is not None and self._ab_b is not None and self._ab_b > self._ab_a:
@@ -135,15 +136,122 @@ class WaveformSeekBar(Gtk.DrawingArea):
             _rounded_rect(cr, ax, 2, bx - ax, height - 4, 6)
             cr.fill()
 
+        mid_y = height / 2.0
+        px = max(2.0, min(width - 2.0, self._fraction * width))
+        played_grad = cairo.LinearGradient(0, 0, width, 0)
+        played_grad.add_color_stop_rgba(0.0, acc[0], acc[1], acc[2], 0.96)
+        played_grad.add_color_stop_rgba(1.0, sec[0], sec[1], sec[2], 0.96)
+
+        if style == "laser":
+            # Redline OLED: razor-sharp horizontal laser beam + angular diamond marker
+            cr.set_source_rgba(txt[0], txt[1], txt[2], 0.16)
+            cr.rectangle(0, mid_y - 1.5, width, 3.0)
+            cr.fill()
+            cr.set_source(played_grad)
+            cr.rectangle(0, mid_y - 2.0, px, 4.0)
+            cr.fill()
+            cr.set_source_rgba(acc[0], acc[1], acc[2], 1.0)
+            cr.move_to(px, mid_y - 6.5)
+            cr.line_to(px + 5.0, mid_y)
+            cr.line_to(px, mid_y + 6.5)
+            cr.line_to(px - 5.0, mid_y)
+            cr.close_path()
+            cr.fill()
+            return
+
+        if style == "wavy":
+            # Material You: expressive sine-wave played track + smooth straight unplayed + pill thumb
+            cr.set_source_rgba(txt[0], txt[1], txt[2], 0.22)
+            cr.set_line_width(3.0)
+            cr.set_line_cap(cairo.LINE_CAP_ROUND)
+            cr.move_to(px, mid_y)
+            cr.line_to(width - 4, mid_y)
+            cr.stroke()
+
+            cr.set_source(played_grad)
+            cr.set_line_width(3.4)
+            step_x = 3.0
+            x = 4.0
+            cr.move_to(x, mid_y + math.sin(x * 0.22) * 3.6)
+            while x <= px:
+                cr.line_to(x, mid_y + math.sin(x * 0.22) * 3.6)
+                x += step_x
+            cr.stroke()
+
+            cr.set_source_rgba(acc[0], acc[1], acc[2], 1.0)
+            _rounded_rect(cr, px - 3.0, mid_y - 7.5, 6.0, 15.0, 3.0)
+            cr.fill()
+            return
+
+        if style == "hairline":
+            # Flat Minimal: stark ultra-thin 2px hairline + crisp circular playhead dot
+            cr.set_source_rgba(1.0, 1.0, 1.0, 0.24)
+            cr.rectangle(0, mid_y - 1.0, width, 2.0)
+            cr.fill()
+            cr.set_source_rgba(acc[0], acc[1], acc[2], 0.96)
+            cr.rectangle(0, mid_y - 1.2, px, 2.4)
+            cr.fill()
+            cr.set_source_rgba(1.0, 1.0, 1.0, 1.0)
+            cr.arc(px, mid_y, 4.8, 0, 2 * math.pi)
+            cr.fill()
+            return
+
+        if style == "glow_pill":
+            # Glass Ambient: thick frosted glass capsule track with luminous gradient fill
+            bar_h = min(10.0, height * 0.42)
+            cr.set_source_rgba(1.0, 1.0, 1.0, 0.14)
+            _rounded_rect(cr, 0, mid_y - bar_h / 2.0, width, bar_h, bar_h / 2.0)
+            cr.fill()
+            cr.set_source(played_grad)
+            _rounded_rect(cr, 0, mid_y - bar_h / 2.0, max(bar_h, px), bar_h, bar_h / 2.0)
+            cr.fill()
+            cr.set_source_rgba(1.0, 1.0, 1.0, 0.92)
+            cr.arc(px, mid_y, bar_h * 0.56, 0, 2 * math.pi)
+            cr.fill()
+            return
+
+        if style == "led_segments":
+            # Retro Deck: vintage discrete illuminated LED segment blocks
+            segs = max(18, int(width / 10))
+            seg_step = width / segs
+            seg_w = max(3.0, seg_step - 2.6)
+            seg_h = min(11.0, height * 0.52)
+            for i in range(segs):
+                frac = i / max(1, segs - 1)
+                sx = i * seg_step + 1.0
+                if frac <= self._fraction:
+                    cr.set_source_rgba(acc[0], acc[1], acc[2], 0.95)
+                else:
+                    cr.set_source_rgba(0.18, 0.22, 0.26, 0.35)
+                cr.rectangle(sx, mid_y - seg_h / 2.0, seg_w, seg_h)
+                cr.fill()
+            return
+
+        if style == "needle":
+            # Vinyl Classic: warm analog groove line with golden diamond needle head
+            cr.set_source_rgba(txt[0], txt[1], txt[2], 0.20)
+            cr.set_line_width(2.0)
+            cr.move_to(0, mid_y)
+            cr.line_to(width, mid_y)
+            cr.stroke()
+            cr.set_source(played_grad)
+            cr.set_line_width(3.2)
+            cr.move_to(0, mid_y)
+            cr.line_to(px, mid_y)
+            cr.stroke()
+            cr.set_source_rgba(acc[0], acc[1], acc[2], 0.30)
+            cr.arc(px, mid_y, 7.5, 0, 2 * math.pi)
+            cr.fill()
+            cr.set_source_rgba(acc[0], acc[1], acc[2], 1.0)
+            cr.arc(px, mid_y, 4.2, 0, 2 * math.pi)
+            cr.fill()
+            return
+
+        # Default "waveform" (Chameleon Dark / Chameleon Light)
         n = len(self._peaks)
         step = width / max(1, n)
         bar_w = max(1.6, step * 0.62)
-        mid_y = height / 2.0
         max_h = (height - 8) * 0.92
-
-        played_grad = cairo.LinearGradient(0, 0, width, 0)
-        played_grad.add_color_stop_rgba(0.0, acc[0], acc[1], acc[2], 0.95)
-        played_grad.add_color_stop_rgba(1.0, sec[0], sec[1], sec[2], 0.95)
 
         for i, amp in enumerate(self._peaks):
             cx = (i + 0.5) * step
@@ -163,7 +271,6 @@ class WaveformSeekBar(Gtk.DrawingArea):
             cr.fill()
 
         # Crisp playhead needle
-        px = max(2.0, min(width - 2.0, self._fraction * width))
         cr.set_source_rgba(acc[0], acc[1], acc[2], 1.0)
         _rounded_rect(cr, px - 1.5, 2, 3.0, height - 4, 1.5)
         cr.fill()
@@ -224,15 +331,91 @@ class SpectrumVisualizer(Gtk.DrawingArea):
         acc = self._palette.norm(self._palette.accent) if self._palette else (0.0, 0.88, 0.78)
         sec = self._palette.norm(self._palette.secondary) if self._palette else (0.31, 0.53, 0.97)
         txt = self._palette.norm(self._palette.text) if self._palette else (1.0, 1.0, 1.0)
+        style = self._palette.spec.spectrum_style if self._palette else "bars"
+
+        step = width / max(1, self._bands)
+        usable_h = height - 6
+
+        if style == "ribbon":
+            # Glass Ambient: smooth translucent ribbon wave curve
+            cr.move_to(0, height)
+            for i in range(self._bands):
+                x = (i + 0.5) * step
+                y = height - max(3.0, self._levels[i] * usable_h)
+                cr.line_to(x, y)
+            cr.line_to(width, height)
+            cr.close_path()
+            g = cairo.LinearGradient(0, 0, width, height)
+            g.add_color_stop_rgba(0.0, acc[0], acc[1], acc[2], 0.55)
+            g.add_color_stop_rgba(1.0, sec[0], sec[1], sec[2], 0.16)
+            cr.set_source(g)
+            cr.fill()
+            cr.set_source_rgba(acc[0], acc[1], acc[2], 0.95)
+            cr.set_line_width(2.0)
+            for i in range(self._bands):
+                x = (i + 0.5) * step
+                y = height - max(3.0, self._levels[i] * usable_h)
+                if i == 0:
+                    cr.move_to(x, y)
+                else:
+                    cr.line_to(x, y)
+            cr.stroke()
+            return
+
+        if style == "led_vu":
+            # Retro Deck: discrete stacked rectangular LED bricks
+            bars = min(24, self._bands)
+            bstep = width / bars
+            bw = max(3.0, bstep * 0.72)
+            rows = max(4, int(usable_h / 5))
+            for i in range(bars):
+                lvl = self._levels[int(i * self._bands / bars)]
+                lit = int(round(lvl * rows))
+                x = i * bstep + (bstep - bw) / 2.0
+                for r in range(rows):
+                    ry = height - (r + 1) * (usable_h / rows)
+                    if r < lit:
+                        if r > rows * 0.75:
+                            cr.set_source_rgba(0.95, 0.25, 0.20, 0.95)
+                        else:
+                            cr.set_source_rgba(acc[0], acc[1], acc[2], 0.92)
+                    else:
+                        cr.set_source_rgba(0.20, 0.24, 0.28, 0.22)
+                    cr.rectangle(x, ry, bw, max(2.0, (usable_h / rows) - 1.5))
+                    cr.fill()
+            return
+
+        if style == "spikes":
+            # Redline OLED: crisp razor-sharp angular neon spikes
+            cr.set_source_rgba(acc[0], acc[1], acc[2], 0.95)
+            cr.set_line_width(1.6)
+            for i in range(self._bands):
+                x = (i + 0.5) * step
+                bh = max(2.0, self._levels[i] * usable_h)
+                cr.move_to(x, height)
+                cr.line_to(x, height - bh)
+            cr.stroke()
+            return
+
+        if style == "analog":
+            # Vinyl Classic: warm center-mirrored analog wave bars
+            mid = height / 2.0
+            bar_w = max(2.0, step * 0.58)
+            for i in range(self._bands):
+                bh = max(2.5, self._levels[i] * (height - 6))
+                x = i * step + (step - bar_w) / 2.0
+                cr.set_source_rgba(acc[0], acc[1], acc[2], 0.85)
+                _rounded_rect(cr, x, mid - bh / 2.0, bar_w, bh, bar_w / 2.0)
+                cr.fill()
+            return
 
         grad = cairo.LinearGradient(0, height, 0, 0)
         grad.add_color_stop_rgba(0.0, acc[0], acc[1], acc[2], 0.35)
         grad.add_color_stop_rgba(0.55, acc[0], acc[1], acc[2], 0.88)
         grad.add_color_stop_rgba(1.0, sec[0], sec[1], sec[2], 1.0)
 
-        step = width / max(1, self._bands)
-        bar_w = max(2.0, step * 0.66)
-        usable_h = height - 6
+        bar_w = max(1.4, step * (0.35 if style == "ticks" else (0.78 if style == "pills" else 0.66)))
+        rad = bar_w / 2.0 if style == "pills" else min(3.0, bar_w / 2.0)
 
         for i in range(self._bands):
             lvl = self._levels[i]
@@ -241,14 +424,14 @@ class SpectrumVisualizer(Gtk.DrawingArea):
             y = height - bh
 
             cr.set_source(grad)
-            _rounded_rect(cr, x, y, bar_w, bh, min(3.0, bar_w / 2.0))
+            _rounded_rect(cr, x, y, bar_w, bh, rad)
             cr.fill()
 
-            # Glowing peak-hold cap
-            py = height - max(3.0, self._peaks[i] * usable_h) - 3.0
-            cr.set_source_rgba(txt[0], txt[1], txt[2], 0.65)
-            _rounded_rect(cr, x, max(1.0, py), bar_w, 2.2, 1.0)
-            cr.fill()
+            if style != "ticks":
+                py = height - max(3.0, self._peaks[i] * usable_h) - 3.0
+                cr.set_source_rgba(txt[0], txt[1], txt[2], 0.65)
+                _rounded_rect(cr, x, max(1.0, py), bar_w, 2.2, 1.0)
+                cr.fill()
 
 
 class ArtworkCanvas(Gtk.DrawingArea):
@@ -397,7 +580,7 @@ class ArtworkCanvas(Gtk.DrawingArea):
             cr.arc(cx, cy, radius * 0.13, 0, 2 * math.pi)
             cr.stroke()
 
-            # Orbital progress track + arc (Stellio Image 3 signature!)
+            # Orbital progress track + arc (Vinyl orbital progress ring)
             cr.set_source_rgba(1, 1, 1, 0.18)
             cr.set_line_width(3.0)
             cr.arc(cx, cy, radius + 1.5, 0, 2 * math.pi)
@@ -414,12 +597,26 @@ class ArtworkCanvas(Gtk.DrawingArea):
         else:
             x = (width - side) / 2.0
             y = (height - side) / 2.0
-            radius = 8.0 if style == "deck" else (18.0 if style == "rounded" else 14.0)
+            radius_map = {
+                "sharp_oled": 4.0,
+                "deck": 6.0,
+                "capsule": 10.0,
+                "rounded": 18.0,
+                "soft_elevated": 18.0,
+                "glass_float": 24.0,
+                "squircle": side * 0.24,
+            }
+            radius = radius_map.get(style, 16.0)
 
-            # Soft Chameleon drop glow
-            cr.set_source_rgba(acc[0], acc[1], acc[2], 0.22)
-            _rounded_rect(cr, x - 3, y + 4, side + 6, side + 3, radius + 3)
-            cr.fill()
+            # Theme-specific backdrop shadow / glow
+            if style == "soft_elevated":
+                cr.set_source_rgba(0.08, 0.12, 0.22, 0.16)
+                _rounded_rect(cr, x + 2, y + 6, side, side, radius)
+                cr.fill()
+            elif style != "capsule":
+                cr.set_source_rgba(acc[0], acc[1], acc[2], 0.26 if style in ("glass_float", "sharp_oled") else 0.18)
+                _rounded_rect(cr, x - 3, y + 4, side + 6, side + 3, radius + 3)
+                cr.fill()
 
             cr.save()
             _rounded_rect(cr, x, y, side, side, radius)
@@ -427,22 +624,66 @@ class ArtworkCanvas(Gtk.DrawingArea):
             self._draw_art_fill(cr, x, y, side)
             cr.restore()
 
-            # Crisp rim / metallic deck trim
+            # Theme-specific signature cover frame!
             if style == "deck":
-                cr.set_source_rgba(0.35, 0.39, 0.45, 0.85)
-                cr.set_line_width(3.0)
+                # Retro Deck: brushed metallic bezel + 4 corner screw rivets
+                cr.set_source_rgba(0.32, 0.36, 0.42, 0.92)
+                cr.set_line_width(3.5)
+                _rounded_rect(cr, x, y, side, side, radius)
+                cr.stroke()
+                if side >= 80:
+                    cr.set_source_rgba(0.75, 0.78, 0.84, 0.95)
+                    for rx, ry in ((x + 8, y + 8), (x + side - 8, y + 8), (x + 8, y + side - 8), (x + side - 8, y + side - 8)):
+                        cr.arc(rx, ry, 2.5, 0, 2 * math.pi)
+                        cr.fill()
+            elif style == "sharp_oled":
+                # Redline OLED: crisp crimson rim + glowing corner L-brackets
+                cr.set_source_rgba(acc[0], acc[1], acc[2], 0.65)
+                cr.set_line_width(1.6)
+                _rounded_rect(cr, x, y, side, side, radius)
+                cr.stroke()
+                if side >= 80:
+                    b = 14.0
+                    cr.set_source_rgba(acc[0], acc[1], acc[2], 1.0)
+                    cr.set_line_width(2.6)
+                    for (cx0, cy0, dx, dy) in (
+                        (x - 2, y - 2, 1, 1),
+                        (x + side + 2, y - 2, -1, 1),
+                        (x - 2, y + side + 2, 1, -1),
+                        (x + side + 2, y + side + 2, -1, -1),
+                    ):
+                        cr.move_to(cx0 + dx * b, cy0)
+                        cr.line_to(cx0, cy0)
+                        cr.line_to(cx0, cy0 + dy * b)
+                        cr.stroke()
+            elif style == "glass_float":
+                # Glass Ambient: luminous specular white top-left highlight border
+                grad = cairo.LinearGradient(x, y, x + side, y + side)
+                grad.add_color_stop_rgba(0.0, 1.0, 1.0, 1.0, 0.72)
+                grad.add_color_stop_rgba(0.5, acc[0], acc[1], acc[2], 0.45)
+                grad.add_color_stop_rgba(1.0, sec[0], sec[1], sec[2], 0.30)
+                cr.set_source(grad)
+                cr.set_line_width(2.0)
+                _rounded_rect(cr, x, y, side, side, radius)
+                cr.stroke()
+            elif style == "squircle":
+                # Material You: soft thick tonal outline
+                cr.set_source_rgba(acc[0], acc[1], acc[2], 0.45)
+                cr.set_line_width(2.6)
+                _rounded_rect(cr, x, y, side, side, radius)
+                cr.stroke()
             else:
                 grad = cairo.LinearGradient(x, y, x + side, y + side)
-                grad.add_color_stop_rgba(0.0, acc[0], acc[1], acc[2], 0.65)
-                grad.add_color_stop_rgba(1.0, sec[0], sec[1], sec[2], 0.35)
+                grad.add_color_stop_rgba(0.0, acc[0], acc[1], acc[2], 0.60)
+                grad.add_color_stop_rgba(1.0, sec[0], sec[1], sec[2], 0.30)
                 cr.set_source(grad)
                 cr.set_line_width(1.6)
-            _rounded_rect(cr, x, y, side, side, radius)
-            cr.stroke()
+                _rounded_rect(cr, x, y, side, side, radius)
+                cr.stroke()
 
 
 class EqCurveCanvas(Gtk.DrawingArea):
-    """Interactive Stellio Parametric Equalizer frequency-response curve canvas."""
+    """Interactive Trad Parametric Equalizer frequency-response curve canvas."""
 
     def __init__(self, on_band_dragged: Callable[[int, float], None]):
         super().__init__()

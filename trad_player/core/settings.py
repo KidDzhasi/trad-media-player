@@ -39,6 +39,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "save_fetched_lyrics_sidecar": False,
     "auto_scan_on_startup": True,
     "show_right_panel": True,
+    "keep_playing_in_background": True,
     "watched_folders": [],
     "watched_folders_initialized": False,
     "download_music_dir": str(Path.home() / "Music" / "Trad Downloads"),

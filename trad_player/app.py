@@ -30,7 +30,9 @@ class TradMediaPlayerApp(Adw.Application):
     def do_activate(self) -> None:
         if self.win is None:
             self.win = TradMainWindow(self, headless=self.headless)
-        self.win.present()
+            self.win.present()
+        else:
+            self.win.present_from_background()
 
     def do_open(self, files, _n_files: int, _hint: str) -> None:
         self.do_activate()

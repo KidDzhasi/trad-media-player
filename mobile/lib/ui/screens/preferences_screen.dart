@@ -51,7 +51,7 @@ class PreferencesScreen extends StatelessWidget {
               ),
               const SizedBox(height: 14),
 
-              // ---- 2. All 8 Stellio Themes ----
+              // ---- 2. All 8 Trad Themes ----
               _sectionTitle('8 Premium Themes', p),
               GridView.builder(
                 shrinkWrap: true,

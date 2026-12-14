@@ -182,7 +182,7 @@ class _NowPlayingSheetState extends State<NowPlayingSheet> {
                     ),
                     const SizedBox(height: 10),
 
-                    // Stellio Waveform Seekbar + Time
+                    // Waveform Seekbar + Time
                     WaveformSeekBar(
                       peaks: c.waveformPeaks,
                       fraction: c.progressFraction,

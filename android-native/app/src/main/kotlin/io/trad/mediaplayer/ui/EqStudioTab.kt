@@ -43,7 +43,7 @@ fun EqStudioTab(
         contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 115.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        // ---- 1. Stellio 12 / 20-Band Parametric Equalizer Card ----
+        // ---- 1. Trad 12 / 20-Band Parametric Equalizer Card ----
         item {
             Column(
                 modifier = Modifier
@@ -55,7 +55,7 @@ fun EqStudioTab(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("Stellio Equalizer", color = p.textPrimary, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                        Text("Trad Equalizer", color = p.textPrimary, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
                         Text(
                             if (is20) "20-Band Pro Parametric Engine" else "12-Band (31 Hz – 20 kHz) Hi-Fi Engine",
                             color = p.textMuted,
@@ -159,7 +159,7 @@ fun EqStudioTab(
 
         item {
             Text(
-                "14 Live Sound Effects (Stellio DSP)",
+                "14 Live Sound Effects (Trad DSP)",
                 color = p.textPrimary,
                 fontWeight = FontWeight.ExtraBold,
                 fontSize = 16.sp,

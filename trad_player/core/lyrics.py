@@ -34,7 +34,7 @@ NOISE_BRACKETS_RE = re.compile(
     re.IGNORECASE,
 )
 TRACK_NUM_PREFIX_RE = re.compile(r"^\s*\d{1,3}\s*[-._)]\s*")
-USER_AGENT = "TradMediaPlayer/1.0 (Linux; Stellio-inspired Media Player)"
+USER_AGENT = "TradMediaPlayer/1.0 (Linux; Trad-inspired Media Player)"
 
 _SESSION_MISSES: set[str] = set()
 

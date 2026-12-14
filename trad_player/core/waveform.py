@@ -1,4 +1,4 @@
-"""Waveform peak extractor for Stellio's iconic horizontal waveform seekbar."""
+"""Waveform peak extractor for Iconic horizontal waveform seekbar."""
 
 from __future__ import annotations
 

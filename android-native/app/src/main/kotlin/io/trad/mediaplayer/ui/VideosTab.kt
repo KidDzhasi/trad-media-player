@@ -111,7 +111,7 @@ fun VideosTab(
                         Text("Videos Tab Ready", color = p.textPrimary, fontSize = 19.sp, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            "Scan your device to watch videos in YouTube-style Fullscreen Theater with live Stellio 14-FX audio.",
+                            "Scan your device to watch videos in YouTube-style Fullscreen Theater with live Trad 14-FX audio.",
                             color = p.textMuted,
                             textAlign = TextAlign.Center,
                             fontSize = 13.sp

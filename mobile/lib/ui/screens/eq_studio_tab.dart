@@ -3,7 +3,7 @@ import '../../core/constants.dart';
 import '../../core/player_controller.dart';
 import '../widgets/audio_visuals.dart';
 
-/// Complete Stellio 12-Band & 20-Band Pro Parametric EQ + all 14 Live DSP Sound Effects!
+/// Complete Trad 12-Band & 20-Band Pro Parametric EQ + all 14 Live DSP Sound Effects!
 class EqStudioTab extends StatelessWidget {
   final TradPlayerController controller;
 
@@ -41,7 +41,7 @@ class EqStudioTab extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Stellio Equalizer',
+                          'Trad Equalizer',
                           style: TextStyle(color: p.textPrimary, fontWeight: FontWeight.w800, fontSize: 16),
                         ),
                         Text(
@@ -82,7 +82,7 @@ class EqStudioTab extends StatelessWidget {
                       hint: Text(activePreset, style: TextStyle(color: p.textPrimary)),
                       dropdownColor: p.surface,
                       decoration: InputDecoration(
-                        labelText: 'EQ Preset (18 Stellio Presets)',
+                        labelText: 'EQ Preset (18 Trad Presets)',
                         isDense: true,
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                       ),
@@ -157,7 +157,7 @@ class EqStudioTab extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(left: 4, bottom: 8),
           child: Text(
-            '14 Live Sound Effects (Stellio DSP)',
+            '14 Live Sound Effects (Trad DSP)',
             style: TextStyle(color: p.textPrimary, fontWeight: FontWeight.w800, fontSize: 16),
           ),
         ),

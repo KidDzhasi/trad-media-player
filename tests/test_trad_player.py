@@ -102,7 +102,7 @@ def _create_sample_media(base: Path) -> dict[str, Path]:
         check=True,
     )
 
-    lrc_text = "[00:00.20] Lights across the northern sky\n[00:01.00] Chameleon colors drifting by\n[00:01.80] Stellio pulse inside the night\n"
+    lrc_text = "[00:00.20] Lights across the northern sky\n[00:01.00] Chameleon colors drifting by\n[00:01.80] Trad pulse inside the night\n"
     save_lyrics_sidecar(str(flac_path), lrc_text)
 
     mp4_path = video_dir / "Aurora_Demo_1080p.mp4"
@@ -221,7 +221,7 @@ def run_all_tests() -> None:
         assert MediaDownloader.is_available(), "yt-dlp should be detected on Fedora 45"
         print("[PASS] Multi-service URL importer (YouTube, Spotify, SoundCloud, Deezer, Search) & yt-dlp ready")
 
-        # 4. Live GStreamer Audio + Video Playback with ALL 14 Stellio Sound Effects + 12/20-Band EQ
+        # 4. Live GStreamer Audio + Video Playback with ALL 14 Trad Sound Effects + 12/20-Band EQ
         engine = TradAudioEngine(headless=True)
         errors: list[str] = []
         got_spectrum = {"count": 0}
@@ -239,7 +239,7 @@ def run_all_tests() -> None:
         engine.set_eq_mode("12")
         engine.set_eq_band(0, 7.5)
 
-        # Exercise ALL 14 Stellio Audio Effects simultaneously!
+        # Exercise ALL 14 Trad Audio Effects simultaneously!
         engine.update_dsp("volume_amp_enabled", True)
         engine.update_dsp("volume_amp_db", 3.0)
         engine.update_dsp("z_bass_enabled", True)

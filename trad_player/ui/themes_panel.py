@@ -1,4 +1,4 @@
-"""Stellio Themes & Appearance Studio: 8 distinct themes, Chameleon cover tinting, and Auto Time-of-Day."""
+"""Trad Themes & Appearance Studio: 8 distinct themes, Chameleon cover tinting, and Auto Time-of-Day."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ from trad_player.core.themes import (  # noqa: E402
 
 
 class _ThemePreviewThumbnail(Gtk.DrawingArea):
-    """Mini visual preview of each Stellio theme's unique player aesthetic."""
+    """Mini visual preview of each Trad theme's unique player aesthetic."""
 
     def __init__(self, spec: ThemeSpec):
         super().__init__()
@@ -50,7 +50,7 @@ class _ThemePreviewThumbnail(Gtk.DrawingArea):
         cr.rectangle(0, 0, w, h)
         cr.fill()
 
-        # Left cover art preview (vinyl circle vs rounded square)
+        # Left cover art preview tailored to each theme's unique cover_style
         art_s = h - 24
         ax, ay = 14.0, 12.0
         art_grad = cairo.LinearGradient(ax, ay, ax + art_s, ay + art_s)
@@ -58,62 +58,178 @@ class _ThemePreviewThumbnail(Gtk.DrawingArea):
         art_grad.add_color_stop_rgb(1.0, *sec)
         cr.set_source(art_grad)
         if s.cover_style == "vinyl":
-            cr.arc(ax + art_s / 2, ay + art_s / 2, art_s / 2 - 2, 0, 2 * math.pi)
+            cx, cy = ax + art_s / 2, ay + art_s / 2
+            cr.set_source_rgb(0.07, 0.07, 0.08)
+            cr.arc(cx, cy, art_s / 2 - 1, 0, 2 * math.pi)
+            cr.fill()
+            cr.set_source(art_grad)
+            cr.arc(cx, cy, art_s * 0.28, 0, 2 * math.pi)
             cr.fill()
             cr.set_source_rgb(*bg)
-            cr.arc(ax + art_s / 2, ay + art_s / 2, art_s * 0.12, 0, 2 * math.pi)
+            cr.arc(cx, cy, art_s * 0.08, 0, 2 * math.pi)
             cr.fill()
             cr.set_source_rgb(*acc)
-            cr.set_line_width(2.2)
-            cr.arc(ax + art_s / 2, ay + art_s / 2, art_s / 2 + 1, -math.pi / 2, math.pi * 0.7)
+            cr.set_line_width(2.0)
+            cr.arc(cx, cy, art_s / 2 + 1, -math.pi / 2, math.pi * 0.65)
             cr.stroke()
+        elif s.cover_style == "sharp_oled":
+            cr.rectangle(ax, ay, art_s, art_s)
+            cr.fill()
+            cr.set_source_rgb(*acc)
+            cr.set_line_width(2.0)
+            bl = 10.0
+            for sx, sy, dx, dy in (
+                (ax, ay, 1, 1),
+                (ax + art_s, ay, -1, 1),
+                (ax, ay + art_s, 1, -1),
+                (ax + art_s, ay + art_s, -1, -1),
+            ):
+                cr.move_to(sx, sy + dy * bl)
+                cr.line_to(sx, sy)
+                cr.line_to(sx + dx * bl, sy)
+            cr.stroke()
+        elif s.cover_style == "deck":
+            cr.set_source_rgb(0.32, 0.35, 0.40)
+            cr.rectangle(ax - 2, ay - 2, art_s + 4, art_s + 4)
+            cr.fill()
+            cr.set_source(art_grad)
+            cr.rectangle(ax + 2, ay + 2, art_s - 4, art_s - 4)
+            cr.fill()
+            cr.set_source_rgba(0.85, 0.90, 0.96, 0.85)
+            for rx0, ry0 in (
+                (ax + 3, ay + 3),
+                (ax + art_s - 3, ay + 3),
+                (ax + 3, ay + art_s - 3),
+                (ax + art_s - 3, ay + art_s - 3),
+            ):
+                cr.arc(rx0, ry0, 1.8, 0, 2 * math.pi)
+                cr.fill()
         else:
             cr.rectangle(ax, ay, art_s, art_s)
             cr.fill()
+            if s.cover_style == "glass_float":
+                cr.set_source_rgba(1.0, 1.0, 1.0, 0.42)
+                cr.set_line_width(1.4)
+                cr.rectangle(ax + 0.7, ay + 0.7, art_s - 1.4, art_s - 1.4)
+                cr.stroke()
 
-        # Right side mini UI: title bars, waveform, transport
+        # Right side mini UI: title bars, theme-specific seekbar & transport console
         rx = ax + art_s + 14
         rw = max(40, w - rx - 14)
 
         cr.set_source_rgba(txt[0], txt[1], txt[2], 0.88)
-        cr.rectangle(rx, 18, rw * 0.65, 7)
+        cr.rectangle(rx, 16, rw * 0.65, 7)
         cr.fill()
         cr.set_source_rgba(txt[0], txt[1], txt[2], 0.35)
-        cr.rectangle(rx, 31, rw * 0.42, 5)
+        cr.rectangle(rx, 28, rw * 0.42, 5)
         cr.fill()
 
-        # Waveform seekbar preview
-        wf_y = 54
-        bars = 24
-        bw = rw / bars
-        for i in range(bars):
-            bh = 4 + 10 * (0.5 + 0.5 * math.sin(i * 0.7))
-            if i < 11:
-                cr.set_source_rgb(*acc)
-            else:
-                cr.set_source_rgba(txt[0], txt[1], txt[2], 0.22)
-            cr.rectangle(rx + i * bw, wf_y - bh / 2, max(1.5, bw * 0.6), bh)
-            cr.fill()
-
-        # Transport dock / play button
-        if s.capsule_transport:
-            cr.set_source_rgb(0.08, 0.09, 0.12)
-            cr.rectangle(rx, h - 28, rw * 0.72, 18)
+        # Theme-specific Seekbar preview
+        wf_y = 52
+        prog_x = rx + rw * 0.52
+        if s.seekbar_style == "laser":
+            cr.set_source_rgba(txt[0], txt[1], txt[2], 0.20)
+            cr.rectangle(rx, wf_y - 1.5, rw, 3)
             cr.fill()
             cr.set_source_rgb(*acc)
-            cr.arc(rx + rw * 0.36, h - 19, 6, 0, 2 * math.pi)
+            cr.rectangle(rx, wf_y - 1.5, prog_x - rx, 3)
+            cr.fill()
+            cr.move_to(prog_x, wf_y - 5)
+            cr.line_to(prog_x + 5, wf_y)
+            cr.line_to(prog_x, wf_y + 5)
+            cr.line_to(prog_x - 5, wf_y)
+            cr.close_path()
+            cr.fill()
+        elif s.seekbar_style == "wavy":
+            cr.set_source_rgb(*acc)
+            cr.set_line_width(2.2)
+            for xi in range(int(prog_x - rx)):
+                px = rx + xi
+                py = wf_y + math.sin(xi * 0.28) * 3.5
+                if xi == 0:
+                    cr.move_to(px, py)
+                else:
+                    cr.line_to(px, py)
+            cr.stroke()
+            cr.set_source_rgba(txt[0], txt[1], txt[2], 0.25)
+            cr.move_to(prog_x, wf_y)
+            cr.line_to(rx + rw, wf_y)
+            cr.stroke()
+        elif s.seekbar_style == "led_segments":
+            segs = 14
+            sw = rw / segs
+            for i in range(segs):
+                if i < 7:
+                    cr.set_source_rgb(*acc)
+                else:
+                    cr.set_source_rgba(txt[0], txt[1], txt[2], 0.18)
+                cr.rectangle(rx + i * sw, wf_y - 4, max(2.0, sw - 2.5), 8)
+                cr.fill()
+        elif s.seekbar_style == "hairline":
+            cr.set_source_rgba(txt[0], txt[1], txt[2], 0.22)
+            cr.rectangle(rx, wf_y - 1, rw, 2)
+            cr.fill()
+            cr.set_source_rgb(*acc)
+            cr.rectangle(rx, wf_y - 1, prog_x - rx, 2)
+            cr.fill()
+            cr.arc(prog_x, wf_y, 3.8, 0, 2 * math.pi)
+            cr.fill()
+        elif s.seekbar_style in ("glow_pill", "needle"):
+            cr.set_source_rgba(txt[0], txt[1], txt[2], 0.20)
+            cr.rectangle(rx, wf_y - 3, rw, 6)
+            cr.fill()
+            cr.set_source_rgb(*acc)
+            cr.rectangle(rx, wf_y - 3, prog_x - rx, 6)
+            cr.fill()
+        else:
+            bars = 24
+            bw = rw / bars
+            for i in range(bars):
+                bh = 4 + 10 * (0.5 + 0.5 * math.sin(i * 0.7))
+                if i < 12:
+                    cr.set_source_rgb(*acc)
+                else:
+                    cr.set_source_rgba(txt[0], txt[1], txt[2], 0.22)
+                cr.rectangle(rx + i * bw, wf_y - bh / 2, max(1.5, bw * 0.6), bh)
+                cr.fill()
+
+        # Theme-specific Transport dock / play button shape
+        dock_w = rw * 0.78
+        if s.dock_style == "capsule":
+            cr.set_source_rgb(0.05, 0.06, 0.09)
+            cr.rectangle(rx, h - 28, dock_w, 18)
+            cr.fill()
+            cr.set_source_rgb(*acc)
+            cr.arc(rx + dock_w * 0.5, h - 19, 6, 0, 2 * math.pi)
+            cr.fill()
+        elif s.dock_style == "oled_redline":
+            cr.set_source_rgb(0.05, 0.05, 0.07)
+            cr.rectangle(rx, h - 28, dock_w, 18)
+            cr.fill()
+            cr.set_source_rgb(*acc)
+            cr.set_line_width(1.2)
+            cr.rectangle(rx, h - 28, dock_w, 18)
+            cr.stroke()
+            cr.rectangle(rx + dock_w * 0.5 - 6, h - 25, 12, 12)
+            cr.fill()
+        elif s.dock_style == "retro_deck":
+            cr.set_source_rgb(0.24, 0.27, 0.31)
+            cr.rectangle(rx, h - 28, dock_w, 18)
+            cr.fill()
+            cr.set_source_rgb(*acc)
+            cr.rectangle(rx + dock_w * 0.5 - 8, h - 25, 16, 12)
             cr.fill()
         else:
             cr.set_source_rgb(*surf)
-            cr.rectangle(rx, h - 28, rw * 0.72, 18)
+            cr.rectangle(rx, h - 28, dock_w, 18)
             cr.fill()
             cr.set_source_rgb(*acc)
-            cr.arc(rx + rw * 0.36, h - 19, 8, 0, 2 * math.pi)
+            cr.arc(rx + dock_w * 0.5, h - 19, 7.5, 0, 2 * math.pi)
             cr.fill()
 
 
 class ThemesPanel(Gtk.ScrolledWindow):
-    """Complete Stellio Theme & Personalization Studio."""
+    """Complete Trad Theme & Personalization Studio."""
 
     def __init__(self, settings: SettingsManager, on_theme_changed: Callable[[], None]):
         super().__init__()
@@ -160,7 +276,7 @@ class ThemesPanel(Gtk.ScrolledWindow):
 
         top_card.append(Gtk.Separator())
 
-        # Auto Time-of-Day toggle (Stellio Image 2 feature!)
+        # Auto Time-of-Day toggle (Time-of-Day theme switcher)
         tod_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
         t_txt = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
         t_txt.set_hexpand(True)
@@ -210,7 +326,7 @@ class ThemesPanel(Gtk.ScrolledWindow):
         sched_sc.set_child(sched_row)
         top_card.append(sched_sc)
 
-        # ---- 2. 8 Stellio Themes Grid ----
+        # ---- 2. 8 Trad Themes Grid ----
         lbl_grid = Gtk.Label(label="8 Premium Themes (Change Appearance Beyond Recognition)", xalign=0)
         lbl_grid.add_css_class("trad-title-md")
         lbl_grid.set_wrap(True)
@@ -262,7 +378,7 @@ class ThemesPanel(Gtk.ScrolledWindow):
         root.append(tweak_card)
 
         tweak_row1 = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=18)
-        self.chk_waveform = Gtk.CheckButton(label="Stellio Waveform Seekbar")
+        self.chk_waveform = Gtk.CheckButton(label="Waveform Seekbar")
         self.chk_waveform.connect("toggled", self._on_tweak_toggled, "show_waveform")
         self.chk_visualizer = Gtk.CheckButton(label="Live FFT Spectrum Visualizer")
         self.chk_visualizer.connect("toggled", self._on_tweak_toggled, "show_visualizer")

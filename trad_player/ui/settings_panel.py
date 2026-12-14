@@ -231,9 +231,15 @@ class SettingsPanel(Gtk.Box):
             "Displays the Spotify-style Now Playing artwork, lyrics & queue sidebar beside your library",
             "show_right_panel",
         )
+        c4, self.sw_bg_playback = make_toggle_card(
+            "Keep Playing in Background When Closed",
+            "Closing the window while music is playing hides it to the background; control playback from your desktop top bar or click the app icon to reopen (Ctrl+Q quits completely)",
+            "keep_playing_in_background",
+        )
         root.append(c1)
         root.append(c2)
         root.append(c3)
+        root.append(c4)
         return sc
 
     def sync_from_settings(self) -> None:
@@ -244,6 +250,7 @@ class SettingsPanel(Gtk.Box):
             self.sw_auto_lyrics.set_active(bool(self.settings.get("auto_fetch_lyrics", True)))
             self.sw_save_lrc.set_active(bool(self.settings.get("save_fetched_lyrics_sidecar", False)))
             self.sw_right_panel.set_active(bool(self.settings.get("show_right_panel", True)))
+            self.sw_bg_playback.set_active(bool(self.settings.get("keep_playing_in_background", True)))
             self._refresh_folder_list()
         finally:
             self._updating = False

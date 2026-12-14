@@ -1,4 +1,4 @@
-/// Core Stellio & Trad Media Player constants shared with the desktop version.
+/// Core Trad & Trad Media Player constants shared with the desktop version.
 
 const String appName = 'Trad Media Player';
 
@@ -22,7 +22,7 @@ const List<String> eq20Labels = [
 
 const Map<String, List<double>> eqPresets12 = {
   'Flat': [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-  'Stellio Signature': [4.5, 3.8, 2.2, 0.8, -0.5, 0.5, 1.8, 3.0, 3.6, 4.2, 3.5, 2.8],
+  'Trad Signature': [4.5, 3.8, 2.2, 0.8, -0.5, 0.5, 1.8, 3.0, 3.6, 4.2, 3.5, 2.8],
   'Rock': [5.0, 4.2, 2.8, 0.5, -1.5, -0.8, 1.5, 3.5, 4.2, 4.8, 4.0, 3.0],
   'Bass Boost': [8.5, 7.2, 5.2, 2.8, 0.5, 0.0, 0.0, 0.5, 1.0, 1.2, 1.0, 0.5],
   'Sub Bass Extreme': [10.0, 8.5, 6.0, 2.5, -0.5, -0.5, 0.5, 1.2, 2.0, 2.2, 1.5, 1.0],

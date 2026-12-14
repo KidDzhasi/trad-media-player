@@ -1,4 +1,4 @@
-"""Stellio-inspired Chameleon dynamic cover tinting, 8 distinct themes, and auto Day/Night switching."""
+"""Trad-inspired Chameleon dynamic cover tinting, 8 distinct themes, and auto Day/Night switching."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ class ThemeSpec:
     name: str
     subtitle: str
     is_dark: bool
-    cover_style: str  # "rounded", "vinyl", "capsule", "deck"
+    cover_style: str  # "rounded", "soft_elevated", "vinyl", "sharp_oled", "squircle", "capsule", "glass_float", "deck"
     radius_card: int
     radius_button: int
     default_accent: RGB
@@ -34,13 +34,16 @@ class ThemeSpec:
     ambient_gradient: bool = False
     capsule_transport: bool = False
     metallic_trim: bool = False
+    seekbar_style: str = "waveform"  # "waveform", "needle", "laser", "wavy", "hairline", "glow_pill", "led_segments"
+    spectrum_style: str = "bars"     # "bars", "analog", "spikes", "pills", "ticks", "ribbon", "led_vu"
+    dock_style: str = "spotify"      # "spotify", "light_float", "turntable", "oled_redline", "material_pill", "capsule", "glass_float", "retro_deck"
 
 
 THEMES: dict[str, ThemeSpec] = {
     "chameleon_dark": ThemeSpec(
         id="chameleon_dark",
         name="Chameleon Dark",
-        subtitle="Dynamic dark surface tinted to every album cover",
+        subtitle="Adaptive obsidian aurora with mirrored waveform & glowing play orb",
         is_dark=True,
         cover_style="rounded",
         radius_card=16,
@@ -54,86 +57,101 @@ THEMES: dict[str, ThemeSpec] = {
         text_secondary=(160, 168, 184),
         border_alpha=0.12,
         ambient_gradient=True,
+        seekbar_style="waveform",
+        spectrum_style="bars",
+        dock_style="spotify",
     ),
     "chameleon_light": ThemeSpec(
         id="chameleon_light",
         name="Chameleon Light",
-        subtitle="Crisp daylight UI softly tinted to your cover art",
+        subtitle="Porcelain daytime glass cards with elevated floating player bar",
         is_dark=False,
-        cover_style="rounded",
-        radius_card=16,
+        cover_style="soft_elevated",
+        radius_card=18,
         radius_button=999,
         default_accent=(62, 118, 228),
         default_secondary=(0, 184, 169),
-        base_bg=(245, 247, 251),
+        base_bg=(242, 245, 250),
         surface_bg=(255, 255, 255),
-        surface_alt=(235, 239, 247),
-        text_primary=(22, 26, 36),
-        text_secondary=(100, 110, 128),
+        surface_alt=(232, 237, 246),
+        text_primary=(20, 24, 34),
+        text_secondary=(96, 106, 124),
         border_alpha=0.10,
         ambient_gradient=True,
+        seekbar_style="waveform",
+        spectrum_style="bars",
+        dock_style="light_float",
     ),
     "vinyl_classic": ThemeSpec(
         id="vinyl_classic",
         name="Vinyl Classic",
-        subtitle="Rotating circular disc cover with orbital progress ring",
+        subtitle="Spinning vinyl platter, tonearm, orbital arc & gold turntable dock",
         is_dark=True,
         cover_style="vinyl",
         radius_card=14,
         radius_button=999,
         default_accent=(246, 196, 69),
-        default_secondary=(120, 152, 240),
-        base_bg=(14, 15, 19),
-        surface_bg=(23, 25, 32),
-        surface_alt=(33, 36, 46),
-        text_primary=(247, 247, 249),
-        text_secondary=(166, 171, 186),
-        border_alpha=0.14,
+        default_secondary=(217, 119, 6),
+        base_bg=(18, 15, 13),
+        surface_bg=(28, 24, 20),
+        surface_alt=(40, 34, 28),
+        text_primary=(250, 245, 238),
+        text_secondary=(174, 165, 154),
+        border_alpha=0.16,
         ambient_gradient=True,
+        seekbar_style="needle",
+        spectrum_style="analog",
+        dock_style="turntable",
     ),
     "redline": ThemeSpec(
         id="redline",
         name="Redline",
-        subtitle="Premium OLED black with sharp crimson geometric precision",
+        subtitle="Pitch-black OLED cockpit with sharp angular trim & laser scrubber",
         is_dark=True,
-        cover_style="rounded",
-        radius_card=6,
-        radius_button=8,
+        cover_style="sharp_oled",
+        radius_card=4,
+        radius_button=4,
         default_accent=(255, 42, 75),
         default_secondary=(255, 108, 64),
-        base_bg=(5, 5, 7),
-        surface_bg=(13, 13, 17),
-        surface_alt=(22, 22, 28),
-        text_primary=(250, 250, 252),
-        text_secondary=(152, 152, 166),
-        border_alpha=0.22,
+        base_bg=(2, 2, 4),
+        surface_bg=(10, 10, 14),
+        surface_alt=(18, 18, 24),
+        text_primary=(252, 252, 255),
+        text_secondary=(148, 148, 164),
+        border_alpha=0.28,
         ambient_gradient=False,
+        seekbar_style="laser",
+        spectrum_style="spikes",
+        dock_style="oled_redline",
     ),
     "material_you": ThemeSpec(
         id="material_you",
         name="Material You",
-        subtitle="Elevated tonal cards, soft pillows, dynamic Material accents",
+        subtitle="Expressive squircle play control, wavy seekbar & plush tonal pills",
         is_dark=True,
-        cover_style="rounded",
-        radius_card=22,
-        radius_button=20,
-        default_accent=(168, 199, 250),
+        cover_style="squircle",
+        radius_card=26,
+        radius_button=18,
+        default_accent=(208, 188, 255),
         default_secondary=(194, 231, 255),
-        base_bg=(20, 22, 27),
-        surface_bg=(30, 34, 42),
-        surface_alt=(42, 47, 58),
-        text_primary=(236, 240, 248),
-        text_secondary=(166, 174, 190),
-        border_alpha=0.10,
+        base_bg=(20, 18, 24),
+        surface_bg=(33, 31, 38),
+        surface_alt=(46, 43, 54),
+        text_primary=(236, 230, 242),
+        text_secondary=(182, 174, 196),
+        border_alpha=0.06,
         ambient_gradient=True,
+        seekbar_style="wavy",
+        spectrum_style="pills",
+        dock_style="material_pill",
     ),
     "flat_minimal": ThemeSpec(
         id="flat_minimal",
         name="Flat Minimal",
-        subtitle="Ultra-clean stark surface with bold capsule transport dock",
+        subtitle="Crisp monochrome canvas with floating obsidian capsule deck & hairline",
         is_dark=False,
         cover_style="capsule",
-        radius_card=12,
+        radius_card=10,
         radius_button=999,
         default_accent=(16, 185, 129),
         default_secondary=(14, 165, 233),
@@ -142,44 +160,53 @@ THEMES: dict[str, ThemeSpec] = {
         surface_alt=(240, 242, 246),
         text_primary=(15, 18, 24),
         text_secondary=(96, 104, 118),
-        border_alpha=0.12,
+        border_alpha=0.14,
         capsule_transport=True,
+        seekbar_style="hairline",
+        spectrum_style="ticks",
+        dock_style="capsule",
     ),
     "glass_ambient": ThemeSpec(
         id="glass_ambient",
         name="Glass Ambient",
-        subtitle="Frosted translucent glass over vivid cover-art gradient wash",
+        subtitle="Translucent frosted glass panes, ribbon spectrum & luminous glow pill",
         is_dark=True,
-        cover_style="rounded",
-        radius_card=20,
+        cover_style="glass_float",
+        radius_card=22,
         radius_button=999,
         default_accent=(56, 189, 248),
         default_secondary=(167, 139, 250),
-        base_bg=(14, 20, 32),
-        surface_bg=(24, 34, 52),
-        surface_alt=(36, 50, 74),
+        base_bg=(11, 18, 34),
+        surface_bg=(22, 34, 58),
+        surface_alt=(36, 54, 86),
         text_primary=(244, 248, 255),
-        text_secondary=(176, 194, 222),
-        border_alpha=0.22,
+        text_secondary=(176, 198, 228),
+        border_alpha=0.26,
         ambient_gradient=True,
+        seekbar_style="glow_pill",
+        spectrum_style="ribbon",
+        dock_style="glass_float",
     ),
     "retro_deck": ThemeSpec(
         id="retro_deck",
         name="Retro Deck",
-        subtitle="Brushed aluminum hi-fi audio deck with warm LCD telemetry",
+        subtitle="Brushed steel hi-fi deck, tactile hardware keys & LED segment meters",
         is_dark=False,
         cover_style="deck",
-        radius_card=10,
-        radius_button=10,
+        radius_card=6,
+        radius_button=6,
         default_accent=(217, 119, 6),
         default_secondary=(13, 148, 136),
-        base_bg=(214, 218, 224),
-        surface_bg=(229, 232, 237),
-        surface_alt=(196, 202, 211),
-        text_primary=(24, 28, 34),
-        text_secondary=(78, 86, 98),
-        border_alpha=0.24,
+        base_bg=(206, 211, 218),
+        surface_bg=(226, 230, 236),
+        surface_alt=(188, 195, 205),
+        text_primary=(20, 24, 30),
+        text_secondary=(68, 76, 88),
+        border_alpha=0.30,
         metallic_trim=True,
+        seekbar_style="led_segments",
+        spectrum_style="led_vu",
+        dock_style="retro_deck",
     ),
 }
 
@@ -295,7 +322,7 @@ def resolve_active_theme_id(
     night_start_hour: int = 19,
     now_hour: int | None = None,
 ) -> str:
-    """Resolve theme ID considering Stellio's Time-of-Day automatic Day/Night switcher."""
+    """Resolve theme ID considering Time-of-Day automatic Day/Night switcher."""
     if auto_day_night:
         hour = datetime.now().hour if now_hour is None else now_hour
         if day_start_hour <= hour < night_start_hour:
@@ -351,7 +378,7 @@ def build_palette(
 
 
 def generate_gtk_css(p: ResolvedPalette) -> str:
-    """Generate clean, rich GTK4 CSS matching the active Stellio theme & Chameleon cover palette."""
+    """Generate clean, rich GTK4 CSS matching the active Trad theme & Chameleon cover palette."""
     s = p.spec
     bg_hex = p.hex(p.bg)
     surf_hex = p.hex(p.surface)
@@ -1094,4 +1121,175 @@ def generate_gtk_css(p: ResolvedPalette) -> str:
         min-width: 32px;
         min-height: 32px;
     }}
-    """
+    """ + _generate_theme_signature_css(p)
+
+
+def _generate_theme_signature_css(p: ResolvedPalette) -> str:
+    """Distinct per-theme structural UI design overrides so each of the 8 themes has its own look."""
+    s = p.spec
+    acc_hex = p.hex(p.accent)
+    sec_hex = p.hex(p.secondary)
+    txt_hex = p.hex(p.text)
+    on_acc_hex = p.hex(p.on_accent)
+
+    if s.dock_style == "oled_redline":
+        return f"""
+        .trad-main-pane, .trad-right-pane {{
+            border: 1.5px solid {p.rgba(p.accent, 0.42)};
+            border-radius: 4px;
+            background-color: #07070b;
+        }}
+        .trad-player-dock {{
+            background-color: #030305;
+            border-top: 2px solid {acc_hex};
+            border-radius: 0px;
+        }}
+        button.trad-mini-play-btn, button.trad-play-btn {{
+            border-radius: 4px;
+            border: 1.5px solid {acc_hex};
+            background-image: linear-gradient(180deg, {acc_hex}, {sec_hex});
+            box-shadow: 0 0 16px {p.rgba(p.accent, 0.55)};
+        }}
+        button.trad-tab-btn {{
+            border-radius: 3px;
+            letter-spacing: 0.7px;
+        }}
+        .trad-badge {{
+            border-radius: 2px;
+            letter-spacing: 1.1px;
+        }}
+        """
+
+    if s.dock_style == "turntable":
+        return f"""
+        .trad-right-pane {{
+            background-image: radial-gradient(circle at 50% 24%, {p.rgba(p.accent, 0.16)} 0%, {p.rgba(p.surface, 0.96)} 68%);
+            border: 1px solid {p.rgba(p.accent, 0.35)};
+        }}
+        .trad-player-dock {{
+            background-image: linear-gradient(180deg, {p.rgba(p.surface_alt, 0.95)}, {p.rgba(p.bg, 0.98)});
+            border-top: 1px solid {p.rgba(p.accent, 0.42)};
+        }}
+        button.trad-mini-play-btn, button.trad-play-btn {{
+            border: 2px solid {p.rgba(p.accent, 0.92)};
+            background-image: radial-gradient(circle at 35% 30%, {acc_hex}, {sec_hex});
+            box-shadow: 0 0 18px {p.rgba(p.accent, 0.45)};
+        }}
+        """
+
+    if s.dock_style == "material_pill":
+        return f"""
+        .trad-main-pane, .trad-right-pane {{
+            border: none;
+            border-radius: 26px;
+            background-color: {p.rgba(p.surface, 0.94)};
+        }}
+        .trad-player-dock {{
+            background-color: {p.rgba(p.surface_alt, 0.96)};
+            margin: 4px 10px 8px 10px;
+            border-radius: 28px;
+            border: none;
+            box-shadow: 0 6px 22px rgba(0, 0, 0, 0.32);
+        }}
+        button.trad-mini-play-btn, button.trad-play-btn {{
+            border-radius: 14px;
+            background-image: none;
+            background-color: {acc_hex};
+            color: {on_acc_hex};
+        }}
+        button.trad-icon-btn {{
+            background-color: {p.rgba(p.text, 0.06)};
+            border-radius: 16px;
+        }}
+        """
+
+    if s.dock_style == "capsule":
+        return f"""
+        .trad-main-pane, .trad-right-pane {{
+            border: 1px solid rgba(15, 18, 24, 0.10);
+            border-radius: 10px;
+            box-shadow: none;
+        }}
+        .trad-player-dock {{
+            background-color: #101218;
+            color: #f8fafc;
+            margin: 6px 20px 10px 20px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            padding: 8px 22px;
+            box-shadow: 0 10px 28px rgba(10, 12, 18, 0.28);
+        }}
+        button.trad-mini-play-btn, button.trad-play-btn {{
+            background-image: none;
+            background-color: #ffffff;
+            color: #101218;
+            box-shadow: none;
+        }}
+        """
+
+    if s.dock_style == "glass_float":
+        return f"""
+        .trad-root {{
+            background-image: radial-gradient(circle at 18% 12%, {p.rgba(p.accent, 0.36)} 0%, transparent 52%),
+                              radial-gradient(circle at 84% 82%, {p.rgba(p.secondary, 0.32)} 0%, transparent 55%),
+                              linear-gradient(155deg, {p.hex(p.bg)} 0%, #091020 100%);
+        }}
+        .trad-main-pane, .trad-right-pane, .trad-card {{
+            background-color: {p.rgba(p.surface, 0.54)};
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-radius: 22px;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 10px 32px rgba(0, 0, 0, 0.38);
+        }}
+        .trad-player-dock {{
+            background-color: {p.rgba(p.surface, 0.62)};
+            margin: 4px 12px 10px 12px;
+            border-radius: 22px;
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 8px 28px rgba(0, 0, 0, 0.36);
+        }}
+        """
+
+    if s.dock_style == "retro_deck":
+        return f"""
+        .trad-main-pane, .trad-right-pane {{
+            background-image: linear-gradient(180deg, #e7ebf0 0%, #d4dae2 100%);
+            border: 2px solid #8c95a3;
+            border-radius: 6px;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 4px 12px rgba(0, 0, 0, 0.14);
+        }}
+        .trad-player-dock {{
+            background-image: linear-gradient(180deg, #cfd5de 0%, #b7bfcb 100%);
+            border-top: 2px solid #7d8694;
+            padding: 10px 16px;
+        }}
+        .trad-player-dock button.trad-icon-btn {{
+            background-image: linear-gradient(180deg, #eef1f5 0%, #c7ced8 100%);
+            border: 1px solid #7f8896;
+            border-radius: 5px;
+            color: {txt_hex};
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 1px 2px rgba(0, 0, 0, 0.18);
+        }}
+        button.trad-mini-play-btn, button.trad-play-btn {{
+            border-radius: 6px;
+            border: 1.5px solid #8a4c04;
+            background-image: linear-gradient(180deg, {acc_hex} 0%, #b45309 100%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 2px 6px rgba(0, 0, 0, 0.25);
+        }}
+        .trad-player-dock .trad-subtitle {{
+            font-family: monospace;
+            font-weight: 700;
+        }}
+        """
+
+    if s.dock_style == "light_float":
+        return f"""
+        .trad-player-dock {{
+            background-color: rgba(255, 255, 255, 0.96);
+            margin: 4px 12px 10px 12px;
+            border-radius: 18px;
+            border: 1px solid rgba(20, 24, 34, 0.08);
+            box-shadow: 0 8px 24px rgba(20, 30, 55, 0.10);
+        }}
+        """
+
+    return ""

@@ -289,22 +289,50 @@ class MainActivity : ComponentActivity() {
                                     }
                                 }
 
-                                // Floating Spotify-Style Mini-Player Bar
+                                // Floating Per-Theme Mini-Player Bar
                                 state.currentItem?.let { cur ->
+                                    val miniShape = when (p.spec.playerLayout) {
+                                        "oled_redline" -> RoundedCornerShape(4.dp)
+                                        "retro_deck" -> RoundedCornerShape(8.dp)
+                                        "capsule" -> RoundedCornerShape(99.dp)
+                                        "material_pill" -> RoundedCornerShape(26.dp)
+                                        "glass_float" -> RoundedCornerShape(22.dp)
+                                        else -> RoundedCornerShape(16.dp)
+                                    }
+                                    val miniBg = when (p.spec.playerLayout) {
+                                        "capsule" -> Color(0xFF0A0C12).copy(alpha = 0.96f)
+                                        "oled_redline" -> Color(0xFF0A0A0D)
+                                        "retro_deck" -> Color(0xFF282C34)
+                                        "glass_float" -> p.surface.copy(alpha = 0.72f)
+                                        "material_pill" -> p.surface.copy(alpha = 0.98f)
+                                        else -> p.surface.copy(alpha = 0.96f)
+                                    }
+                                    val miniBorder = when (p.spec.playerLayout) {
+                                        "oled_redline" -> p.accent.copy(alpha = 0.72f)
+                                        "retro_deck" -> Color(0x66B0BAC8)
+                                        "glass_float" -> Color.White.copy(alpha = 0.24f)
+                                        else -> p.accent.copy(alpha = 0.38f)
+                                    }
+                                    val miniTextPrimary = if (p.spec.playerLayout == "capsule") Color(0xFFF3F6FC) else p.textPrimary
+                                    val miniTextMuted = if (p.spec.playerLayout == "capsule") Color(0xFFA0A8B8) else p.textMuted
                                     Column(
                                         modifier = Modifier
                                             .align(Alignment.BottomCenter)
                                             .fillMaxWidth()
                                             .padding(horizontal = 10.dp, vertical = 8.dp)
-                                            .clip(RoundedCornerShape(16.dp))
-                                            .background(p.surface.copy(alpha = 0.96f))
-                                            .border(1.dp, p.accent.copy(alpha = 0.38f), RoundedCornerShape(16.dp))
+                                            .clip(miniShape)
+                                            .background(miniBg)
+                                            .border(
+                                                if (p.spec.playerLayout == "oled_redline") 1.5.dp else 1.dp,
+                                                miniBorder,
+                                                miniShape
+                                            )
                                             .clickable {
                                                 if (cur.isVideo) showVideoTheater = true else showNowPlaying = true
                                             }
                                     ) {
                                         Row(
-                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
                                             TradCoverArt(
@@ -317,8 +345,8 @@ class MainActivity : ComponentActivity() {
                                             )
                                             Spacer(Modifier.width(10.dp))
                                             Column(Modifier.weight(1f)) {
-                                                Text(cur.title, color = p.textPrimary, fontWeight = FontWeight.Bold, fontSize = 13.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                                Text(cur.artist, color = p.textMuted, fontSize = 11.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                                Text(cur.title, color = miniTextPrimary, fontWeight = FontWeight.Bold, fontSize = 13.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                                Text(cur.artist, color = miniTextMuted, fontSize = 11.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                             }
                                             IconButton(onClick = vm::togglePlayPause) {
                                                 Icon(
@@ -329,14 +357,14 @@ class MainActivity : ComponentActivity() {
                                                 )
                                             }
                                             IconButton(onClick = vm::playNext) {
-                                                Icon(Icons.Rounded.SkipNext, null, tint = p.textPrimary, modifier = Modifier.size(26.dp))
+                                                Icon(Icons.Rounded.SkipNext, null, tint = miniTextPrimary, modifier = Modifier.size(26.dp))
                                             }
                                         }
                                         LinearProgressIndicator(
                                             progress = { state.progressFraction },
-                                            modifier = Modifier.fillMaxWidth().height(2.5.dp),
+                                            modifier = Modifier.fillMaxWidth().height(if (p.spec.playerLayout == "oled_redline") 3.dp else 2.5.dp),
                                             color = p.accent,
-                                            trackColor = p.textMuted.copy(alpha = 0.16f)
+                                            trackColor = miniTextMuted.copy(alpha = 0.16f)
                                         )
                                     }
                                 }
@@ -374,15 +402,24 @@ class MainActivity : ComponentActivity() {
 
     private fun requestMediaPermissionsAndScan() {
         val perms = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            arrayOf(Manifest.permission.READ_MEDIA_AUDIO, Manifest.permission.READ_MEDIA_VIDEO)
+            arrayOf(
+                Manifest.permission.READ_MEDIA_AUDIO,
+                Manifest.permission.READ_MEDIA_VIDEO,
+                Manifest.permission.POST_NOTIFICATIONS
+            )
         } else {
             arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
         }
-        val allGranted = perms.all {
-            ContextCompat.checkSelfPermission(this, it) == PackageManager.PERMISSION_GRANTED
-        }
-        if (allGranted) {
+        val mediaGranted = perms
+            .filter { it != Manifest.permission.POST_NOTIFICATIONS }
+            .all { ContextCompat.checkSelfPermission(this, it) == PackageManager.PERMISSION_GRANTED }
+        if (mediaGranted) {
             vm.scanDeviceMedia()
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+            ) {
+                permLauncher.launch(arrayOf(Manifest.permission.POST_NOTIFICATIONS))
+            }
         } else {
             permLauncher.launch(perms)
         }

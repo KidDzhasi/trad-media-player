@@ -1,4 +1,4 @@
-"""Render live GTK4 screenshots of Trad Media Player via gtk4-broadwayd for visual QA against Stellio."""
+"""Render live GTK4 screenshots of Trad Media Player via gtk4-broadwayd for visual QA against Trad."""
 
 from __future__ import annotations
 

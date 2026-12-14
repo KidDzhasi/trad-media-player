@@ -1,4 +1,4 @@
-"""Stellio-complete Audio Engine Studio: 12/20-Band Parametric EQ + all 14 Sound Effects."""
+"""Trad Pro Audio Engine Studio: 12/20-Band Parametric EQ + all 14 Sound Effects."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ from trad_player.ui.widgets import EqCurveCanvas  # noqa: E402
 
 
 class EqDspStudio(Gtk.ScrolledWindow):
-    """Full Stellio 12/20-band Equalizer + all 14 real-time GStreamer DSP Sound Effects."""
+    """Full Trad 12/20-band Equalizer + all 14 real-time GStreamer DSP Sound Effects."""
 
     def __init__(
         self,
@@ -65,7 +65,7 @@ class EqDspStudio(Gtk.ScrolledWindow):
         lbl_title = Gtk.Label(label="Parametric & Graphic Equalizer", xalign=0)
         lbl_title.add_css_class("trad-title-md")
         lbl_sub = Gtk.Label(
-            label="Stellio 12-Band & Premium 20-Band live audio engine — drag curve or sliders",
+            label="Trad 12-Band & Premium 20-Band live audio engine — drag curve or sliders",
             xalign=0,
         )
         lbl_sub.add_css_class("trad-subtitle")
@@ -137,9 +137,9 @@ class EqDspStudio(Gtk.ScrolledWindow):
         self.sliders_box.set_hexpand(True)
         eq_card.append(self.sliders_box)
 
-        # ---- 2. All 14 Stellio Sound Effects Grid ----
+        # ---- 2. All 14 Trad Sound Effects Grid ----
         fx_header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        fx_lbl = Gtk.Label(label="Stellio Sound Effects (14 Live DSP Processors)", xalign=0)
+        fx_lbl = Gtk.Label(label="Trad Sound Effects (14 Live DSP Processors)", xalign=0)
         fx_lbl.add_css_class("trad-title-md")
         fx_lbl.set_hexpand(True)
         fx_header.append(fx_lbl)
@@ -601,7 +601,7 @@ class EqDspStudio(Gtk.ScrolledWindow):
         name = self._preset_names[idx]
         custom = dict(self.settings.get("custom_eq_presets", {}) or {})
         if name not in custom:
-            self._on_status("Built-in Stellio presets cannot be deleted.")
+            self._on_status("Built-in Trad presets cannot be deleted.")
             return
         del custom[name]
         self.settings.set("custom_eq_presets", custom)

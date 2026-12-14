@@ -325,51 +325,115 @@ fun NowPlayingScreen(
                 height = 42.dp,
                 onSeek = vm::seekFraction
             )
+            // Timestamps (monospace LCD readout on Retro Deck!)
+            val mono = p.spec.playerLayout == "retro_deck"
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(TradConstants.formatDurationMs(state.positionMs), color = p.textMuted, fontSize = 12.sp)
+                Text(
+                    TradConstants.formatDurationMs(state.positionMs),
+                    color = if (mono) p.accent else p.textMuted,
+                    fontSize = 12.sp,
+                    fontWeight = if (mono) FontWeight.Bold else FontWeight.Normal,
+                    fontFamily = if (mono) androidx.compose.ui.text.font.FontFamily.Monospace else androidx.compose.ui.text.font.FontFamily.Default
+                )
                 Text(
                     TradConstants.formatDurationMs(if (state.durationMs > 0L) state.durationMs else (item?.durationMs ?: 0L)),
-                    color = p.textMuted,
-                    fontSize = 12.sp
+                    color = if (mono) p.accent else p.textMuted,
+                    fontSize = 12.sp,
+                    fontWeight = if (mono) FontWeight.Bold else FontWeight.Normal,
+                    fontFamily = if (mono) androidx.compose.ui.text.font.FontFamily.Monospace else androidx.compose.ui.text.font.FontFamily.Default
                 )
             }
 
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(10.dp))
 
-            // Transport Controls
+            // Distinct Per-Theme Transport Console Design!
+            val layout = p.spec.playerLayout
+            val transportContainerMod = when (layout) {
+                "capsule" -> Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(99.dp))
+                    .background(Color(0xFF101218))
+                    .padding(horizontal = 8.dp, vertical = 6.dp)
+                "glass_float" -> Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(p.surface.copy(alpha = 0.56f))
+                    .border(1.dp, Color.White.copy(alpha = 0.25f), RoundedCornerShape(24.dp))
+                    .padding(horizontal = 6.dp, vertical = 6.dp)
+                "retro_deck" -> Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(Color(0xFFBFC6D1))
+                    .border(1.5.dp, Color(0xFF7B8494), RoundedCornerShape(8.dp))
+                    .padding(horizontal = 6.dp, vertical = 6.dp)
+                "oled_redline" -> Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(Color(0xFF07070B))
+                    .border(1.2.dp, p.accent.copy(alpha = 0.5f), RoundedCornerShape(6.dp))
+                    .padding(horizontal = 6.dp, vertical = 6.dp)
+                "material_pill" -> Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(28.dp))
+                    .background(p.surface)
+                    .padding(horizontal = 6.dp, vertical = 6.dp)
+                else -> Modifier.fillMaxWidth()
+            }
+            val transportIconTint = if (layout == "capsule") Color.White else p.textPrimary
+            val transportMutedTint = if (layout == "capsule") Color.White.copy(alpha = 0.65f) else p.textMuted
+            val playShape = when (layout) {
+                "oled_redline" -> RoundedCornerShape(6.dp)
+                "retro_deck" -> RoundedCornerShape(8.dp)
+                "material_pill" -> RoundedCornerShape(if (state.isPlaying) 18.dp else 99.dp)
+                else -> CircleShape
+            }
+            val keyMod = if (layout == "retro_deck") {
+                Modifier
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(Color(0xFFE7EBF0))
+                    .border(1.dp, Color(0xFF7F8896), RoundedCornerShape(6.dp))
+            } else if (layout == "material_pill") {
+                Modifier
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(p.bg.copy(alpha = 0.55f))
+            } else Modifier
+
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = transportContainerMod,
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = vm::toggleShuffle) {
-                    Icon(Icons.Rounded.Shuffle, null, tint = if (state.shuffleEnabled) p.accent else p.textMuted)
+                IconButton(onClick = vm::toggleShuffle, modifier = keyMod) {
+                    Icon(Icons.Rounded.Shuffle, null, tint = if (state.shuffleEnabled) p.accent else transportMutedTint)
                 }
-                IconButton(onClick = vm::playPrevious) {
-                    Icon(Icons.Rounded.SkipPrevious, null, tint = p.textPrimary, modifier = Modifier.size(34.dp))
+                IconButton(onClick = vm::playPrevious, modifier = keyMod) {
+                    Icon(Icons.Rounded.SkipPrevious, null, tint = transportIconTint, modifier = Modifier.size(32.dp))
                 }
                 IconButton(
                     onClick = vm::togglePlayPause,
                     modifier = Modifier
-                        .size(66.dp)
-                        .clip(CircleShape)
-                        .background(Brush.linearGradient(listOf(p.accent, p.secondary)))
+                        .size(if (layout == "capsule") 56.dp else 64.dp)
+                        .clip(playShape)
+                        .then(
+                            if (layout == "capsule") Modifier.background(Color.White)
+                            else Modifier.background(Brush.linearGradient(listOf(p.accent, p.secondary)))
+                        )
                 ) {
                     Icon(
                         if (state.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                         null,
-                        tint = if (p.spec.isDark) Color(0xFF0A0D12) else Color.White,
-                        modifier = Modifier.size(36.dp)
+                        tint = if (layout == "capsule") Color(0xFF101218) else if (p.spec.isDark) Color(0xFF0A0D12) else Color.White,
+                        modifier = Modifier.size(34.dp)
                     )
                 }
-                IconButton(onClick = vm::playNext) {
-                    Icon(Icons.Rounded.SkipNext, null, tint = p.textPrimary, modifier = Modifier.size(34.dp))
+                IconButton(onClick = vm::playNext, modifier = keyMod) {
+                    Icon(Icons.Rounded.SkipNext, null, tint = transportIconTint, modifier = Modifier.size(32.dp))
                 }
-                IconButton(onClick = vm::cycleRepeatMode) {
+                IconButton(onClick = vm::cycleRepeatMode, modifier = keyMod) {
                     Icon(
                         if (state.repeatMode == RepeatMode.ONE) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
                         null,
-                        tint = if (state.repeatMode != RepeatMode.OFF) p.accent else p.textMuted
+                        tint = if (state.repeatMode != RepeatMode.OFF) p.accent else transportMutedTint
                     )
                 }
             }

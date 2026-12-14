@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../core/themes.dart';
 
-/// Stellio Waveform Seekbar with touch/drag scrub & A-B Loop markers.
+/// Waveform Seekbar with touch/drag scrub & A-B Loop markers.
 class WaveformSeekBar extends StatelessWidget {
   final List<double> peaks;
   final double fraction;
@@ -194,7 +194,7 @@ class _SpectrumPainter extends CustomPainter {
       old.bandsDb != bandsDb || old.palette.accent != palette.accent;
 }
 
-/// Cover Art Widget supporting both Rounded Square & Stellio Rotating Vinyl Classic disc!
+/// Cover Art Widget supporting both Rounded Square & Rotating Vinyl Classic disc!
 class TradCoverArt extends StatefulWidget {
   final String? coverPath;
   final ResolvedPalette palette;

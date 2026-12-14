@@ -1,4 +1,4 @@
-"""Stellio Premium Dialogs: Tag & Cover Editor, Synced Lyrics Editor, Sleep Timer, and Folder Manager."""
+"""Trad Pro Dialogs: Tag & Cover Editor, Synced Lyrics Editor, Sleep Timer, and Folder Manager."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ from trad_player.core.sleep_timer import SleepTimer  # noqa: E402
 
 
 class TagEditorDialog(Gtk.Window):
-    """Stellio Premium built-in Tag & Album Cover Art Editor (writes back via Mutagen)."""
+    """Trad Pro built-in Tag & Album Cover Art Editor (writes back via Mutagen)."""
 
     def __init__(
         self,
@@ -262,7 +262,7 @@ class LyricsEditorDialog(Gtk.Window):
 
 
 class SleepTimerDialog(Gtk.Window):
-    """Stellio Sleep Timer with smooth 10-second volume fade-out & End-of-Track option."""
+    """Sleep Timer with smooth 10-second volume fade-out & End-of-Track option."""
 
     def __init__(self, parent: Gtk.Window, timer: SleepTimer):
         super().__init__(transient_for=parent, modal=True, title="Sleep Timer")

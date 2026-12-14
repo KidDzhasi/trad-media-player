@@ -1,4 +1,4 @@
-"""Constants, Stellio EQ bands/presets, DSP ranges, and file format definitions."""
+"""Constants, Trad EQ bands/presets, DSP ranges, and file format definitions."""
 
 import os
 from pathlib import Path
@@ -35,11 +35,11 @@ COVER_FILENAMES = (
     "artwork.jpg", "artwork.png", "thumb.jpg", "thumb.png",
 )
 
-# Exact Stellio 12-Band Equalizer frequencies (Hz)
+# Exact Trad 12-Band Equalizer frequencies (Hz)
 EQ_12_BANDS = [31, 63, 125, 250, 500, 1000, 2000, 4000, 8000, 12000, 16000, 20000]
 EQ_12_LABELS = ["31", "63", "125", "250", "500", "1K", "2K", "4K", "8K", "12K", "16K", "20K"]
 
-# Stellio Premium 20-Band Parametric Equalizer frequencies (Hz)
+# Trad Pro 20-Band Parametric Equalizer frequencies (Hz)
 EQ_20_BANDS = [
     25, 31, 40, 50, 63, 80, 100, 125, 160, 250,
     400, 630, 1000, 1600, 2500, 4000, 6300, 10000, 14000, 20000,
@@ -49,7 +49,7 @@ EQ_20_LABELS = [
     "400", "630", "1K", "1.6K", "2.5K", "4K", "6.3K", "10K", "14K", "20K",
 ]
 
-# Built-in Stellio EQ Presets (12-band values in dB, range -15.0 to +15.0)
+# Built-in Trad EQ Presets (12-band values in dB, range -15.0 to +15.0)
 EQ_PRESETS_12 = {
     "Flat":         [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
     "Bass Boost":   [8.5, 7.0, 5.5, 3.0, 1.0, 0.0, 0.0, 0.5, 1.0, 1.5, 1.5, 1.0],
@@ -71,7 +71,7 @@ EQ_PRESETS_12 = {
     "Studio":       [1.0, 1.5, 0.5, 0.0, -0.5, 0.0, 0.5, 1.0, 1.5, 1.5, 1.0, 0.5],
 }
 
-# Stellio Reverb Room Presets: (room_size, damping, width, level)
+# Trad Reverb Room Presets: (room_size, damping, width, level)
 REVERB_PRESETS = {
     "Off":         (0.0, 0.5, 1.0, 0.0),
     "Small Room":  (0.32, 0.65, 0.75, 0.25),
@@ -82,7 +82,7 @@ REVERB_PRESETS = {
     "Studio":      (0.42, 0.70, 0.80, 0.22),
 }
 
-# Default DSP state for all 14 Stellio Audio Effects
+# Default DSP state for all 14 Trad Audio Effects
 DEFAULT_DSP_STATE = {
     "eq_enabled": True,
     "eq_mode": "12",  # "12" or "20"

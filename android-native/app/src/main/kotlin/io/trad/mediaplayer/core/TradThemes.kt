@@ -23,7 +23,10 @@ data class TradThemeSpec(
     val defaultSecondary: Color,
     val textPrimary: Color,
     val textMuted: Color,
-    val coverStyle: String = "rounded", // "rounded" | "vinyl"
+    val coverStyle: String = "rounded",   // rounded | soft_elevated | vinyl | sharp_oled | squircle | capsule | glass_float | deck
+    val seekbarStyle: String = "waveform",// waveform | needle | laser | wavy | hairline | glow_pill | led_segments
+    val spectrumStyle: String = "bars",   // bars | analog | spikes | pills | ticks | ribbon | led_vu
+    val playerLayout: String = "classic", // classic | light_float | turntable | oled_redline | material_pill | capsule | glass_float | retro_deck
     val ambientGradient: Boolean = true,
     val cardRadiusDp: Int = 16
 )
@@ -73,31 +76,40 @@ object TradThemes {
         TradThemeSpec(
             id = "chameleon_dark",
             name = "Chameleon Dark",
-            tagline = "Signature adaptive dark prism with cover-tinted glow",
+            tagline = "Adaptive obsidian aurora with waveform & glowing play orb",
             isDark = true,
             baseBg = Color(0xFF0E1118),
             surfaceBg = Color(0xFF171C27),
             defaultAccent = Color(0xFF00E0C6),
             defaultSecondary = Color(0xFF6366F1),
             textPrimary = Color(0xFFF3F6FC),
-            textMuted = Color(0xFF94A3B8)
+            textMuted = Color(0xFF94A3B8),
+            coverStyle = "rounded",
+            seekbarStyle = "waveform",
+            spectrumStyle = "bars",
+            playerLayout = "classic"
         ),
         TradThemeSpec(
             id = "chameleon_light",
             name = "Chameleon Light",
-            tagline = "Daytime clean frosted glass tinted by album art",
+            tagline = "Daytime porcelain glass cards & elevated player console",
             isDark = false,
-            baseBg = Color(0xFFF4F6FA),
+            baseBg = Color(0xFFF2F5FA),
             surfaceBg = Color(0xFFFFFFFF),
             defaultAccent = Color(0xFF0284C7),
             defaultSecondary = Color(0xFF6366F1),
             textPrimary = Color(0xFF111827),
-            textMuted = Color(0xFF64748B)
+            textMuted = Color(0xFF64748B),
+            coverStyle = "soft_elevated",
+            seekbarStyle = "waveform",
+            spectrumStyle = "bars",
+            playerLayout = "light_float",
+            cardRadiusDp = 18
         ),
         TradThemeSpec(
             id = "vinyl_classic",
             name = "Vinyl Classic",
-            tagline = "Spinning analog vinyl disc with orbital progress ring",
+            tagline = "Spinning vinyl platter, tonearm, orbital ring & gold deck",
             isDark = true,
             baseBg = Color(0xFF12100E),
             surfaceBg = Color(0xFF1E1A17),
@@ -105,24 +117,34 @@ object TradThemes {
             defaultSecondary = Color(0xFFD97706),
             textPrimary = Color(0xFFFAF5EE),
             textMuted = Color(0xFFA8A29E),
-            coverStyle = "vinyl"
+            coverStyle = "vinyl",
+            seekbarStyle = "needle",
+            spectrumStyle = "analog",
+            playerLayout = "turntable",
+            cardRadiusDp = 14
         ),
         TradThemeSpec(
             id = "redline",
             name = "Redline",
-            tagline = "Pure OLED midnight black with crimson performance trim",
+            tagline = "Pitch-black OLED cockpit, angular brackets & laser seekbar",
             isDark = true,
-            baseBg = Color(0xFF050507),
-            surfaceBg = Color(0xFF121216),
+            baseBg = Color(0xFF020204),
+            surfaceBg = Color(0xFF0E0E13),
             defaultAccent = Color(0xFFFF2E55),
             defaultSecondary = Color(0xFFFF6B35),
             textPrimary = Color(0xFFF8FAFC),
-            textMuted = Color(0xFF9CA3AF)
+            textMuted = Color(0xFF9CA3AF),
+            coverStyle = "sharp_oled",
+            seekbarStyle = "laser",
+            spectrumStyle = "spikes",
+            playerLayout = "oled_redline",
+            ambientGradient = false,
+            cardRadiusDp = 6
         ),
         TradThemeSpec(
             id = "material_you",
             name = "Material You",
-            tagline = "Dynamic pastel tonal surfaces inspired by Android 15",
+            tagline = "Expressive squircle play, wavy seekbar & plush tonal pills",
             isDark = true,
             baseBg = Color(0xFF141218),
             surfaceBg = Color(0xFF211F26),
@@ -130,26 +152,34 @@ object TradThemes {
             defaultSecondary = Color(0xFFCCC2DC),
             textPrimary = Color(0xFFE6E0E9),
             textMuted = Color(0xFFCAC4D0),
-            cardRadiusDp = 22
+            coverStyle = "squircle",
+            seekbarStyle = "wavy",
+            spectrumStyle = "pills",
+            playerLayout = "material_pill",
+            cardRadiusDp = 26
         ),
         TradThemeSpec(
             id = "flat_minimal",
             name = "Flat Minimal",
-            tagline = "Zero-distraction obsidian capsule layout",
-            isDark = true,
-            baseBg = Color(0xFF09090B),
-            surfaceBg = Color(0xFF141417),
-            defaultAccent = Color(0xFF22C55E),
-            defaultSecondary = Color(0xFF10B981),
-            textPrimary = Color(0xFFFAFAFA),
-            textMuted = Color(0xFFA1A1AA),
+            tagline = "Monochrome stark canvas with floating obsidian capsule deck",
+            isDark = false,
+            baseBg = Color(0xFFFAFAFC),
+            surfaceBg = Color(0xFFFFFFFF),
+            defaultAccent = Color(0xFF10B981),
+            defaultSecondary = Color(0xFF0EA5E9),
+            textPrimary = Color(0xFF0F1218),
+            textMuted = Color(0xFF606876),
+            coverStyle = "capsule",
+            seekbarStyle = "hairline",
+            spectrumStyle = "ticks",
+            playerLayout = "capsule",
             ambientGradient = false,
-            cardRadiusDp = 12
+            cardRadiusDp = 10
         ),
         TradThemeSpec(
             id = "glass_ambient",
             name = "Glass Ambient",
-            tagline = "Translucent deep sapphire glassmorphism",
+            tagline = "Frosted translucent glass panes, ribbon wave & glow pill",
             isDark = true,
             baseBg = Color(0xFF0A1120),
             surfaceBg = Color(0xFF142138),
@@ -157,20 +187,29 @@ object TradThemes {
             defaultSecondary = Color(0xFFA855F7),
             textPrimary = Color(0xFFF0F9FF),
             textMuted = Color(0xFF93C5FD),
-            cardRadiusDp = 20
+            coverStyle = "glass_float",
+            seekbarStyle = "glow_pill",
+            spectrumStyle = "ribbon",
+            playerLayout = "glass_float",
+            cardRadiusDp = 22
         ),
         TradThemeSpec(
             id = "retro_deck",
             name = "Retro Deck",
-            tagline = "Warm vintage hi-fi receiver with phosphor mint glow",
-            isDark = true,
-            baseBg = Color(0xFF111615),
-            surfaceBg = Color(0xFF1A2321),
-            defaultAccent = Color(0xFF34D399),
-            defaultSecondary = Color(0xFFFBBF24),
-            textPrimary = Color(0xFFECFDF5),
-            textMuted = Color(0xFF6EE7B7),
-            cardRadiusDp = 10
+            tagline = "Brushed steel hi-fi deck, hardware keys & LED brick meters",
+            isDark = false,
+            baseBg = Color(0xFFCFD5DE),
+            surfaceBg = Color(0xFFE4E8EE),
+            defaultAccent = Color(0xFFD97706),
+            defaultSecondary = Color(0xFF0D9488),
+            textPrimary = Color(0xFF14181E),
+            textMuted = Color(0xFF4A5362),
+            coverStyle = "deck",
+            seekbarStyle = "led_segments",
+            spectrumStyle = "led_vu",
+            playerLayout = "retro_deck",
+            ambientGradient = false,
+            cardRadiusDp = 6
         )
     )
 
@@ -211,7 +250,7 @@ object TradThemes {
         var bg = spec.baseBg
         var surface = spec.surfaceBg
 
-        if (chameleonEnabled && coverColors != null) {
+        if (chameleonEnabled && coverColors != null && spec.playerLayout !in listOf("oled_redline", "retro_deck")) {
             val aInt = android.graphics.Color.rgb(
                 (coverColors.first.red * 255).toInt(),
                 (coverColors.first.green * 255).toInt(),
@@ -224,7 +263,7 @@ object TradThemes {
             )
             accent = ensureReadable(aInt, spec.isDark)
             secondary = ensureReadable(sInt, spec.isDark)
-            val tint = if (spec.isDark) 0.14f else 0.08f
+            val tint = if (spec.isDark) 0.14f else 0.07f
             bg = lerp(spec.baseBg, accent, tint)
             surface = lerp(spec.surfaceBg, accent, tint * 0.85f)
         }

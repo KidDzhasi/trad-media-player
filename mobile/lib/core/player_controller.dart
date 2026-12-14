@@ -549,7 +549,7 @@ class TradPlayerController extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ---- Stellio 12/20-Band EQ & 14 DSP Effects ----
+  // ---- Trad 12/20-Band EQ & 14 DSP Effects ----
   void updateDspParam(String key, dynamic value) {
     dsp[key] = value;
     unawaited(_pushDspToNative());
@@ -605,7 +605,7 @@ class TradPlayerController extends ChangeNotifier {
     dsp = defaultDspState();
     unawaited(_pushDspToNative());
     unawaited(_saveSettings());
-    showStatus('Audio engine reset to Stellio defaults');
+    showStatus('Audio engine reset to Trad defaults');
     notifyListeners();
   }
 

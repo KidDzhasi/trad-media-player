@@ -52,7 +52,7 @@ from trad_player.ui.widgets import ArtworkCanvas, SpectrumVisualizer, WaveformSe
 
 
 class TradMainWindow(Adw.ApplicationWindow):
-    """Laptop-fitted 3-pane media player with Fedora 3-line menu, YouTube fullscreen OSD, Stellio EQ/DSP, 8 themes & URL importer."""
+    """Laptop-fitted 3-pane media player with Fedora 3-line menu, YouTube fullscreen OSD, Trad EQ/DSP, 8 themes & URL importer."""
 
     def __init__(self, app: Adw.Application, headless: bool = False):
         super().__init__(application=app, title=APP_NAME)
@@ -105,6 +105,8 @@ class TradMainWindow(Adw.ApplicationWindow):
         self._search_debounce_id: int | None = None
         self._scan_in_progress: bool = False
         self._prefs_window: PreferencesWindow | None = None
+        self._force_quit: bool = False
+        self._holding_background: bool = False
 
         # Freely resizable & adjustable down to quarter-screen tile / mini-player (~320x250)!
         self.set_resizable(True)
@@ -141,8 +143,8 @@ class TradMainWindow(Adw.ApplicationWindow):
             on_previous=lambda: GLib.idle_add(self.play_previous),
             on_stop=lambda: GLib.idle_add(self.engine.stop),
             on_seek=lambda delta: GLib.idle_add(self.engine.seek_relative, delta),
-            on_raise=lambda: GLib.idle_add(self.present),
-            on_quit=lambda: GLib.idle_add(self.close),
+            on_raise=lambda: GLib.idle_add(self.present_from_background),
+            on_quit=lambda: GLib.idle_add(self.quit_app),
             get_state=self._get_mpris_state,
         )
 
@@ -187,6 +189,7 @@ class TradMainWindow(Adw.ApplicationWindow):
         add_act("sleep-timer", lambda: SleepTimerDialog(self, self.sleep_timer).present())
         add_act("rescan-now", self._on_manual_rescan)
         add_act("about", self._show_about_dialog)
+        add_act("quit", self.quit_app)
 
     # ------------------------------------------------------------------
     # UI Construction (Laptop-Scaled 3-Pane + Fedora Top-Left 3-Line Menu)
@@ -242,6 +245,7 @@ class TradMainWindow(Adw.ApplicationWindow):
         sec_prefs = Gio.Menu()
         sec_prefs.append("Preferences", "win.preferences")
         sec_prefs.append("About Trad Media Player", "win.about")
+        sec_prefs.append("Quit Trad Media Player", "win.quit")
         menu.append_section(None, sec_prefs)
 
         self.menu_btn = Gtk.MenuButton()
@@ -1056,7 +1060,7 @@ class TradMainWindow(Adw.ApplicationWindow):
         self.dock_left_box.add_controller(lclick)
         dock.append(self.dock_left_box)
 
-        # Center Transport + Stellio Waveform Seekbar
+        # Center Transport + Waveform Seekbar
         center = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
         center.set_hexpand(True)
 
@@ -1390,7 +1394,7 @@ class TradMainWindow(Adw.ApplicationWindow):
         dlg = Adw.AboutDialog(
             application_name=APP_NAME,
             version="1.0.0",
-            comments="Native Linux Media Player with Stellio 12/20-Band EQ, 14 Live DSP Effects, 8 Chameleon Themes, Auto-Synced Lyrics & Online Importer.",
+            comments="Native Linux Media Player with Trad 12/20-Band EQ, 14 Live DSP Effects, 8 Chameleon Themes, Auto-Synced Lyrics & Online Importer.",
             application_icon="trad-media-player",
         )
         dlg.present(self)
@@ -1511,6 +1515,9 @@ class TradMainWindow(Adw.ApplicationWindow):
         if isinstance(focus, (Gtk.Text, Gtk.Entry, Gtk.SearchEntry, Gtk.TextView)):
             return False
         ctrl = bool(state & Gdk.ModifierType.CONTROL_MASK)
+        if ctrl and keyval in (Gdk.KEY_q, Gdk.KEY_Q):
+            self.quit_app()
+            return True
         if ctrl and keyval in (Gdk.KEY_i, Gdk.KEY_I):
             self.open_import_dialog()
             return True
@@ -2966,6 +2973,32 @@ class TradMainWindow(Adw.ApplicationWindow):
             "speed": self.engine.dsp_state.get("speed", 1.0),
         }
 
+    def _acquire_background_hold(self) -> None:
+        if not self._holding_background:
+            app = self.get_application()
+            if app is not None:
+                app.hold()
+                self._holding_background = True
+
+    def _release_background_hold(self) -> None:
+        if self._holding_background:
+            app = self.get_application()
+            if app is not None:
+                app.release()
+            self._holding_background = False
+
+    def present_from_background(self) -> bool:
+        self._release_background_hold()
+        self.set_visible(True)
+        self.present()
+        return False
+
+    def quit_app(self) -> bool:
+        self._force_quit = True
+        self._release_background_hold()
+        self.close()
+        return False
+
     def _on_close_request(self, _win) -> bool:
         if not self._is_fullscreen:
             if self.get_width() >= 320:
@@ -2973,6 +3006,17 @@ class TradMainWindow(Adw.ApplicationWindow):
             if self.get_height() >= 250:
                 self.settings.set("window_height", self.get_height(), save=False)
             self.settings.set("right_panel_width", self._right_panel_width, save=True)
+        # Keep playing seamlessly in the background when closed while audio is active (MPRIS2 + Dock reopen)
+        if (
+            not self._force_quit
+            and not self.headless
+            and bool(self.settings.get("keep_playing_in_background", True))
+            and self.engine.is_playing
+        ):
+            self._acquire_background_hold()
+            self.set_visible(False)
+            return True
+        self._release_background_hold()
         self._cancel_fs_osd_timer()
         self._cancel_drawer_hide()
         if self._ui_timer_id:

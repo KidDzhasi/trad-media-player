@@ -15,7 +15,7 @@ cat > "${DESKTOP_DIR}/trad-media-player.desktop" <<EOF
 [Desktop Entry]
 Name=Trad Media Player
 GenericName=Music & Video Player
-Comment=Linux Media Player with Stellio 12/20-Band EQ, 14 Sound Effects & Chameleon Themes
+Comment=Linux Media Player with Trad 12/20-Band EQ, 14 Sound Effects & Chameleon Themes
 Exec=${APP_DIR}/trad-media-player %F
 Icon=trad-media-player
 Terminal=false

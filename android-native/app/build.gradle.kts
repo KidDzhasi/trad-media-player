@@ -6,7 +6,6 @@ plugins {
 android {
   namespace = "io.trad.mediaplayer"
   compileSdk = 35
-  buildToolsVersion = "35.0.0"
 
   defaultConfig {
     applicationId = "io.trad.mediaplayer"

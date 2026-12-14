@@ -1,4 +1,4 @@
-"""Stellio-style Sleep Timer with smooth audio fade-out and 'end of track' mode."""
+"""Trad-style Sleep Timer with smooth audio fade-out and 'end of track' mode."""
 
 from __future__ import annotations
 

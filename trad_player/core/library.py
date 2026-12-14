@@ -821,7 +821,7 @@ class MediaLibrary:
         return count
 
     # ------------------------------------------------------------------
-    # Stellio Premium Built-in Tag & Cover Art Editor
+    # Trad Pro Built-in Tag & Cover Art Editor
     # ------------------------------------------------------------------
     def update_tags(
         self,

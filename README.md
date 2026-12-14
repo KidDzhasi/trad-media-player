@@ -1,6 +1,6 @@
 # Trad Media Player
 
-A native Linux multimedia player (GTK4 / Libadwaita + GStreamer 1.0) inspired by **Stellio Music Player** with a smooth, adaptive Spotify-style interface — featuring separate **Music** and **Videos** tabs, universal **drag-and-drop**, background **auto-scanning**, Stellio's complete **12-Band & 20-Band Pro Parametric Equalizer**, **all 14 live DSP Sound Effects**, **8 Chameleon cover-tinted themes**, **auto-synced lyrics (LRCLIB + YouTube)**, **2-step preview & confirm online URL importing**, and YouTube-style **fullscreen video with hover OSD**.
+A native Linux (GTK4 / Libadwaita + GStreamer 1.0) and Android (Jetpack Compose + Media3) multimedia player with a smooth, adaptive Spotify-style interface and **8 distinct player theme designs** — featuring separate **Music** and **Videos** tabs, universal **drag-and-drop**, background **auto-scanning**, a **12-Band & 20-Band Pro Parametric Equalizer**, **14 live Hi-Fi DSP Sound Effects**, **Chameleon cover-tinted themes**, **auto-synced lyrics**, **2-step preview & confirm online URL importing**, and YouTube-style **fullscreen video with hover OSD**.
 
 ---
 
@@ -17,7 +17,7 @@ A native Linux multimedia player (GTK4 / Libadwaita + GStreamer 1.0) inspired by
 - **Videos**: Video thumbnail grid (with resolution & duration badges), Folders, Liked Videos, and native Wayland/GTK4 **Video Theater** (`gtk4paintablesink`) with true edge-to-edge **YouTube-style Fullscreen (`F` or double-click)**, bottom hover control bar, Fit/Fill toggle, audio & subtitle track switching — routed through the full EQ & 14-FX DSP engine.
 - **Drag & Drop + Auto-Scan**: Automatically indexes `~/Music`, `~/Videos`, and custom watched folders in the background on launch, separating audio and video automatically.
 
-### Stellio Audio Engine (Live GStreamer 1.0 DSP)
+### Trad Audio Engine (Live GStreamer 1.0 DSP)
 - **12-Band (`31 Hz – 20 kHz`) & 20-Band Pro Parametric Curve Equalizer** with 18 built-in presets + custom preset save/delete.
 - **All 14 Live DSP Sound Effects**:
   `VolumeAmp` • `Z-Bass` • `Z-Mids` • `Z-Treble` • `Reverb` (7 room presets) • `Echo` • `Balance & Stereo Width` • `Speed` (pitch-preserved) • `Tone/Pitch` (speed-independent) • `Compression` • `AGC` • `AutoWah` • `Flanger` • `Limiter`
@@ -71,7 +71,7 @@ XDG_CONFIG_HOME=/tmp/trad_cfg XDG_CACHE_HOME=/tmp/trad_cache python3 tests/test_
 
 ## Multi-Platform Roadmap
 - [x] **Fedora / Wayland Native Desktop** (GTK4 + Libadwaita + GStreamer)
-- [x] **Mobile (Android APK + Flutter Core)** — Built in `mobile/` with native Media3 ExoPlayer, real-time 12/20-band biquad EQ, all 14 live Stellio DSP effects, 48-band FFT spectrum, 8 Chameleon themes, synced lyrics, YouTube-style fullscreen video theater & automated GitHub Actions `.apk` releases ([Download Latest APK](https://github.com/KidDzhasi/trad-media-player/releases/tag/mobile-latest))
+- [x] **Mobile (Android APK + Flutter Core)** — Built in `mobile/` with native Media3 ExoPlayer, real-time 12/20-band biquad EQ, all 14 live Trad DSP effects, 48-band FFT spectrum, 8 Chameleon themes, synced lyrics, YouTube-style fullscreen video theater & automated GitHub Actions `.apk` releases ([Download Latest APK](https://github.com/KidDzhasi/trad-media-player/releases/tag/mobile-latest))
 - [ ] **Universal Linux (All Distros)** — Flatpak (Flathub), AppImage, `.deb` / `.rpm` / AUR packages
 - [ ] **Windows** — Native Windows `.exe` installer via GitHub Actions
 
